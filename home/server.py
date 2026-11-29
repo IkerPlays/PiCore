@@ -1482,12 +1482,33 @@ def bt_request(act, mac=None):
     return {"ok": True}
 
 
+MIC_LEVELS = ("silencio", "bajo", "bien", "saturado", "error")
+
+
+def mic_info():
+    """Resultado de la ultima prueba de microfono que deja pcpi-session en /run/pcpi/mic.json (saneado: lo escribe otro proceso)."""
+    try:
+        d = json.loads((run_dir() / "mic.json").read_text())
+        if not isinstance(d, dict):
+            return None
+        state = d.get("state")
+        if state == "recording":
+            return {"state": "recording"}
+        if state in ("done", "error"):
+            peak = d.get("peak")
+            return {"state": state, "level": d.get("level") if d.get("level") in MIC_LEVELS else "error",
+                    "peak": float(peak) if isinstance(peak, (int, float)) and not isinstance(peak, bool) else 0.0, "message": str(d.get("message", ""))[:160]}
+    except (OSError, ValueError, TypeError):
+        pass
+    return None
+
+
 def audio_info():
     """Estado del sonido que deja pcpi-session en /run/pcpi/audio.json. Sin el (emulador, sin sesion grafica) -> no disponible."""
     try:
         d = json.loads((run_dir() / "audio.json").read_text())
         if isinstance(d, dict) and d.get("available") is True:
-            return {"available": True, "volume": max(0, min(100, int(d.get("volume", 0)))), "muted": bool(d.get("muted")), **{k: v for k, v in audio_devices().items() if k != "available"}}
+            return {"available": True, "volume": max(0, min(100, int(d.get("volume", 0)))), "muted": bool(d.get("muted")), "mic": mic_info(), **{k: v for k, v in audio_devices().items() if k != "available"}}
     except (OSError, ValueError, TypeError):
         pass
     return {"available": False, "volume": 0, "muted": False, "outputs": [], "inputs": []}
@@ -1509,6 +1530,8 @@ def audio_request(act, value=None):
         line = "%s %d" % (act.replace("_", "-"), int(value))
     elif act in ("mute", "unmute", "test"):
         line = act
+    elif act == "mic_test":
+        line = "mic-test"
     else:
         raise ValueError("accion invalida")
     d = run_dir()

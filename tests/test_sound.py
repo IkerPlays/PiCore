@@ -321,7 +321,7 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(json.load(urllib.request.urlopen(self.base + "/api/status"))["audio"], {"available": False, "volume": 0, "muted": False, "outputs": [], "inputs": []})
         (run / "audio.json").write_text(json.dumps({"available": True, "volume": 400, "muted": True, "backend": "wpctl"}))
         (run / "audio-devices.json").unlink(missing_ok=True)
-        self.assertEqual(json.load(urllib.request.urlopen(self.base + "/api/status"))["audio"], {"available": True, "volume": 100, "muted": True, "outputs": [], "inputs": []})
+        self.assertEqual(json.load(urllib.request.urlopen(self.base + "/api/status"))["audio"], {"available": True, "volume": 100, "muted": True, "mic": None, "outputs": [], "inputs": []})
         (run / "audio.json").write_text("{no json")
         self.assertFalse(json.load(urllib.request.urlopen(self.base + "/api/status"))["audio"]["available"])
 
@@ -366,6 +366,30 @@ class ApiTest(unittest.TestCase):
         for malo in ("58; reboot", "-1", "", "x", True, None, "9" * 20):
             self.assertEqual(self.post({"action": "use_output", "value": malo}), 400, malo)
         self.assertFalse(self.req_file().exists(), "un valor raro no deja ninguna peticion")
+
+    def test_mic_test_request_and_sanitised_result(self):
+        self.req_file().unlink(missing_ok=True)
+        self.assertEqual(self.post({"action": "mic_test"}, hdr=False), 403)
+        self.assertFalse(self.req_file().exists())
+        self.assertEqual(self.post({"action": "mic_test"}), 200)
+        self.assertEqual(self.req_file().read_text().strip(), "mic-test")
+        run = T / "run"
+        run.mkdir(exist_ok=True)
+        (run / "audio.json").write_text(json.dumps({"available": True, "volume": 50, "muted": False}))
+        mic = lambda: json.load(urllib.request.urlopen(self.base + "/api/status"))["audio"]["mic"]
+        (run / "mic.json").write_text(json.dumps({"state": "recording"}))
+        self.assertEqual(mic(), {"state": "recording"})
+        (run / "mic.json").write_text(json.dumps({"state": "done", "level": "bien", "peak": 42.5, "message": "Se oye bien"}))
+        self.assertEqual(mic(), {"state": "done", "level": "bien", "peak": 42.5, "message": "Se oye bien"})
+        (run / "mic.json").write_text(json.dumps({"state": "done", "level": "<script>", "peak": "alto", "message": "x" * 500}))
+        m = mic()
+        self.assertEqual((m["level"], m["peak"]), ("error", 0.0))                    # nivel desconocido y pico ilegible se sanean
+        self.assertLessEqual(len(m["message"]), 160)
+        for roto in ("{no json", "[]", json.dumps({"state": "hackeado"})):
+            (run / "mic.json").write_text(roto)
+            self.assertIsNone(mic(), roto)
+        (run / "mic.json").unlink()
+        (run / "audio.json").unlink()
 
     def test_bad_requests(self):
         for body in ({"action": "volume", "value": "alto"}, {"action": "volume", "value": True}, {"action": "volume"}, {"action": "volume", "value": "4;5"},
@@ -426,6 +450,18 @@ class SessionTest(unittest.TestCase):
         self.assertTrue(self.wait(lambda: "set-mute @DEFAULT_AUDIO_SINK@ 1" in self.logtext()))
         (self.run_dir / "audio").write_text("test\n")
         self.assertTrue(self.wait(lambda: "played" in self.logtext()))
+
+    def test_mic_test_request_records_and_publishes_the_result(self):
+        import struct
+        (self.t / "mic.raw").write_bytes(b"".join(struct.pack("<h", 12000 if i % 2 else -12000) for i in range(16000)))
+        shim(self.shims, "arecord", "echo arecord \"$@\" >> %s\ncat %s\n" % (self.log, self.t / "mic.raw"))
+        self.assertTrue(self.wait(lambda: (self.run_dir / "audio.json").exists()))
+        (self.run_dir / "audio").write_text("mic-test\n")
+        self.assertTrue(self.wait(lambda: (self.run_dir / "mic.json").exists() and json.loads((self.run_dir / "mic.json").read_text()).get("state") == "done"), self.logtext())
+        d = json.loads((self.run_dir / "mic.json").read_text())
+        self.assertEqual((d["level"], d["state"]), ("bien", "done"))
+        self.assertIn("arecord -q -D default -d 3", self.logtext())
+        self.assertTrue(self.wait(lambda: not (self.run_dir / "mic.busy").exists()))
 
     def test_dangerous_requests_are_ignored(self):
         for line in ("volume 30; touch %s" % (self.t / "pwned"), "volume $(touch %s)" % (self.t / "pwned"), "volume 1000", "format", "volume"):

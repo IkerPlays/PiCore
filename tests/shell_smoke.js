@@ -60,6 +60,9 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra }
   check('elegir otra salida la cambia', await c.waitForFunction(() => [...document.querySelectorAll('#a-out .adev.on .nm')].some(x => x.textContent === 'Altavoz de la Pi'), null, { timeout: 9000 }).then(() => true).catch(() => false));
   await c.click('#a-test');
   check('«Probar sonido» de la hoja de audio dice que suena', await c.waitForFunction(() => document.getElementById('a-test-msg').textContent === 'Sonando…', null, { timeout: 3000 }).then(() => true).catch(() => false));
+  await c.click('#a-mic');
+  check('«Probar micrófono» dice «Grabando…»', await c.waitForFunction(() => document.getElementById('a-mic-msg').textContent.startsWith('Grabando'), null, { timeout: 3000 }).then(() => true).catch(() => false));
+  check('y luego enseña el resultado de la prueba', await c.waitForFunction(() => document.getElementById('a-mic-msg').textContent.startsWith('Se oye bien'), null, { timeout: 12000 }).then(() => true).catch(() => false));
   await c.evaluate(() => window.PCPI_DEMO.say('cierra esto'));
   check('sin errores de JavaScript', errores.length === 0, errores.join(' | '));
   await browser.close();

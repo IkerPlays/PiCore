@@ -6,6 +6,13 @@
 
 
 
+## «Probar micrófono» en la hoja Audio y Bluetooth
+
+- Botón bajo la lista de micrófonos: la sesión graba 3 s (`pcpi-sound mic-test`) y la hoja dice «Se oye bien», «bajo», «saturado» o «silencio»
+- Petición `mic-test` por `/run/pcpi/audio` (lista cerrada) y resultado en `/run/pcpi/mic.json`, que el servidor sanea antes de enseñarlo; una prueba a la vez (`mic.busy`)
+- El simulador hace una prueba de mentira (no graba nada). Corregido el aviso de «Bluetooth no disponible», que mencionaba una opción `--bluetooth` que no existe
+- Probado con `arecord` simulado; **sin probar con un micrófono real**
+
 ## `pcpi-sound mic-test`: ¿se oye el microfono?
 
 - Graba 3 s (1-10) del micrófono por defecto (`PCPI_MIC_DEVICE` para otro) y dice si se oye bien, bajo, saturado o nada; devuelve JSON y código 1 si no se oye

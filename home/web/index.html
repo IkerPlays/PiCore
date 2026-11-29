@@ -323,7 +323,8 @@
   .adev button { min-height:40px; padding:0 14px; border-radius:12px; font-size:15px; }
   .adev.bt { cursor:default; }
   #a-msg { color:var(--dim); font-size:14px; } #a-note { font-size:13px; margin-top:12px; line-height:1.4; }
-  #a-bt[hidden], #a-scan[hidden], #a-bt-power[hidden] { display:none; }
+  #a-bt[hidden], #a-scan[hidden], #a-bt-power[hidden], #a-mic-row[hidden], #a-test-row[hidden] { display:none; }
+  #a-mic-msg, #a-test-msg { color:var(--dim); font-size:14px; } #a-mic-msg[data-level="bien"] { color:var(--ok); } #a-mic-msg[data-level="silencio"], #a-mic-msg[data-level="error"], #a-mic-msg[data-level="saturado"] { color:var(--warn); }
   #bnote { color:var(--dim); font-size:14px; margin-top:12px; min-height:36px; }
 
   /* ---------------- cambio de modo ---------------- */
@@ -450,6 +451,7 @@
   <div class="snd-actions" id="a-test-row"><button id="a-test"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Probar sonido</button><span id="a-test-msg" aria-live="polite"></span></div>
   <div class="sec" id="a-in-h">Micrófono</div>
   <div class="adevs" id="a-in" role="radiogroup" aria-label="Entrada de audio (micrófono)"></div>
+  <div class="snd-actions" id="a-mic-row"><button id="a-mic"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Probar micrófono</button><span id="a-mic-msg" aria-live="polite"></span></div>
   <div class="sec" id="a-bt-h">Bluetooth</div>
   <div class="tg" id="a-bt-power"><div>Bluetooth<small id="a-bt-sub">Auriculares, altavoces y micrófonos</small></div><button class="sw on" id="a-bt-sw" aria-label="Bluetooth"></button></div>
   <div class="snd-actions"><button id="a-scan"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> Buscar aparatos</button><span id="a-msg" aria-live="polite"></span></div>
@@ -781,7 +783,8 @@ function renderAudio() {
   const au = audio || {}, outs = au.outputs || [], ins = au.inputs || [];
   const fill = (id, list, kind) => { const box = $(id); box.textContent = ""; list.forEach(d => box.append(devButton(d, kind))); };
   fill("a-out", outs, "out"); fill("a-in", ins, "in");
-  $("a-out-h").hidden = $("a-out").hidden = $("a-test-row").hidden = !outs.length; $("a-in-h").hidden = $("a-in").hidden = !ins.length;
+  $("a-out-h").hidden = $("a-out").hidden = $("a-test-row").hidden = !outs.length; $("a-in-h").hidden = $("a-in").hidden = $("a-mic-row").hidden = !ins.length;
+  paintMic(au.mic);
   const bt = btState, ok = !!(bt && bt.available);
   $("a-bt-power").hidden = $("a-scan").hidden = $("a-bt").hidden = !ok;
   const box = $("a-bt"); box.textContent = "";
@@ -793,9 +796,27 @@ function renderAudio() {
     $("a-msg").textContent = bt.message || btHint;
   } else $("a-msg").textContent = "";
   $("a-note").textContent = !au.available && !ok ? "No detecto el audio ni el Bluetooth de la Pi (¿sesión gráfica? Prueba pcpi-doctor)." :
-    !ok ? "Bluetooth no disponible: se instala con ./install.sh --bluetooth (mira pcpi-doctor)." :
+    !ok ? "Bluetooth no disponible: hace falta el paquete bluez (lo instala ./install.sh; mira pcpi-doctor)." :
     "Pon el aparato en modo de emparejamiento y toca «Buscar aparatos». Los que piden un PIN no se pueden emparejar desde aquí. Un micrófono Bluetooth solo se ve con el perfil de manos libres.";
 }
+/* Prueba del micro: la sesion graba 3 s y deja el resultado en status.audio.mic. «Grabando…» dura hasta ver un resultado NUEVO (o 10 s). */
+let micWait = 0, micSeen = false, micPoll = 0;
+function paintMic(m) {
+  const msg = $("a-mic-msg"); if (!msg) return;
+  if (micWait) {
+    if (m && m.state === "recording") micSeen = true;
+    const nuevo = m && (m.state === "done" || m.state === "error") && micSeen;
+    if (nuevo || Date.now() - micWait > 10000) { micWait = 0; micSeen = false; clearInterval(micPoll); micPoll = 0; }
+    else { msg.textContent = "Grabando… habla o da palmadas"; $("a-mic").disabled = true; return; }
+  }
+  $("a-mic").disabled = false;
+  msg.textContent = m && (m.state === "done" || m.state === "error") ? m.message : "";
+  msg.dataset.level = m && m.level || "";
+}
+$("a-mic").onclick = () => {
+  sendAudio({action: "mic_test"}); micWait = Date.now(); micSeen = false; paintMic(null);
+  clearInterval(micPoll); micPoll = setInterval(() => { refresh(); }, 1000);
+};
 $("a-scan").onclick = () => { sendBt({action: "scan"}); btHint = "Buscando aparatos…"; $("a-msg").textContent = btHint; };
 $("a-bt-sw").onclick = () => sendBt({action: btState && btState.powered ? "power_off" : "power_on"});
 function paintBt(b) {

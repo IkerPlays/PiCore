@@ -169,6 +169,11 @@
       inputs: [{ id: 50, name: "Micrófono de la Pi", default: S.bt.inp === 50, bluetooth: false, volume: 100, muted: false }].concat(con.filter(x => x.mic).map(x => ({ id: btIn(x), name: x.name + " (manos libres)", default: S.bt.inp === btIn(x), bluetooth: true, volume: 80, muted: false }))),
     };
   }
+  /* Prueba del micro de mentira: "grabando" 3 s y luego «Se oye bien» (el navegador no graba nada) */
+  function micState() {
+    if (!S.mic) return null;
+    return Date.now() - S.mic.at < 3000 ? { state: "recording" } : { state: "done", level: "bien", peak: 42, message: "Se oye bien (demo: no se graba nada)" };
+  }
   function btInfo() {
     return { available: true, powered: S.bt.powered, busy: S.bt.busy, message: S.bt.message, devices: S.bt.powered ? S.bt.devs.filter(x => !x.hidden).map(x => ({ address: x.address, name: x.name, paired: x.paired, connected: x.connected, audio: x.audio, rssi: -60, battery: x.connected && x.audio ? (x.battery || 80) : null })) : [] };
   }
@@ -201,7 +206,7 @@
       timers: timersList(), ai: { enabled: false, model: "qwen2.5:1.5b" }, calendar: calendar(),
       ui: { seq: S.ui.seq, cmd: S.ui.cmd, arg: S.ui.arg },
       music: { seq: S.music.seq, cmd: S.music.cmd, arg: S.music.arg, embed: LS.get("embed", null), history: LS.get("history", []), search: false },
-      audio: Object.assign({ available: true, volume: S.audio.volume, muted: S.audio.muted }, audioDevices()),
+      audio: Object.assign({ available: true, volume: S.audio.volume, muted: S.audio.muted, mic: micState() }, audioDevices()),
       bt: btInfo(),
       dev: { enabled: true, flags: S.flags }, system: systemInfo(), ip: "192.0.2.10", host: "picore-demo",
     };
@@ -379,6 +384,7 @@
         S.audio.volume = Math.max(0, Math.min(100, /^[+-]/.test(v) ? S.audio.volume + parseInt(v, 10) : parseInt(v, 10)));
       } else if (body.action === "mute" || body.action === "unmute") S.audio.muted = body.action === "mute";
       else if (body.action === "test") beep();
+      else if (body.action === "mic_test") { S.mic = { at: Date.now() }; }
       else if (body.action === "use_output" || body.action === "use_input") {
         const lista = audioDevices()[body.action === "use_output" ? "outputs" : "inputs"];
         if (!/^\d{1,6}$/.test(String(body.value)) || !lista.some(x => x.id === +body.value)) return ERR("dispositivo invalido");

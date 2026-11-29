@@ -43,7 +43,7 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 | 3 | Sonido | Icono del sol → **Probar sonido** | Suenan dos tonos suaves por el altavoz o HDMI |
 | 4 | Modos | `pcpi-mode iker`, `pcpi-mode home` | Sale la pantalla de carga y cambia el modo |
 | 5 | Wi-Fi | Icono de wifi | Se ve la red y hay internet |
-| 6 | Micrófono | `arecord -l` y luego `pcpi-sound mic-test` (habla o da palmadas durante 3 s) | Dice «Se oye bien». Si dice silencio o bajo, mira el micrófono elegido en *Audio y Bluetooth* |
+| 6 | Micrófono | `arecord -l` y luego `pcpi-sound mic-test` (habla o da palmadas durante 3 s) | Dice «Se oye bien». También puedes usar el botón **Probar micrófono** de Casa → Sistema → Audio y Bluetooth. Si dice silencio o bajo, mira el micrófono elegido ahí |
 | 7 | Cámara | `ls /dev/video*` y el botón de cámara de Casa | Sale la imagen |
 | 8 | Voz | `./install.sh --voice`, decir «Hey Jarvis, qué hora es» | Pitido y respuesta hablada |
 | 9 | Bluetooth | Casa → Sistema → Audio y Bluetooth | Aparece tu aparato, se conecta y suena por él |

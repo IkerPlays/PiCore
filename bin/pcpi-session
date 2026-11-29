@@ -183,6 +183,20 @@ audio_refresh() {
   # salidas y entradas (con las Bluetooth marcadas): las que la pantalla ofrece para elegir
   pcpi-sound devices > "$RUN/audio-devices.tmp" 2>/dev/null; mv -f "$RUN/audio-devices.tmp" "$RUN/audio-devices.json" 2>/dev/null || true
 }
+mic_job() {               # prueba del microfono: mic.json = {state: recording|done|error, level, peak, message}
+  printf '{"state": "recording"}\n' > "$RUN/mic.tmp" 2>/dev/null && mv -f "$RUN/mic.tmp" "$RUN/mic.json" 2>/dev/null || true
+  local out=""
+  out="$(pcpi-sound mic-test 3 2>/dev/null)" || true
+  python3 - "$out" > "$RUN/mic.tmp" 2>/dev/null <<'PY' && mv -f "$RUN/mic.tmp" "$RUN/mic.json" 2>/dev/null || true
+import json, sys
+try:
+    d = json.loads(sys.argv[1])
+    print(json.dumps({"state": "done" if d.get("ok") else "error", "level": d.get("level", "error"), "peak": d.get("peak", 0), "message": d.get("message", "")}, ensure_ascii=False))
+except ValueError:
+    print(json.dumps({"state": "error", "level": "error", "peak": 0, "message": "No pude grabar del micrófono"}, ensure_ascii=False))
+PY
+  rm -f "$RUN/mic.busy" 2>/dev/null || true
+}
 sync_audio() {
   if [ -e "$RUN/audio" ]; then
     local a="" v=""
@@ -198,6 +212,11 @@ sync_audio() {
           [ "$a" = use-input ] && { systemctl --user restart pcpi-voice >/dev/null 2>&1 || true; }
           audio_refresh ;; esac ;;
       test) ( pcpi-sound test >/dev/null 2>&1 ) 9>&- & ;;
+      mic-test)                                   # graba 3 s en segundo plano y deja el resultado en mic.json (una prueba a la vez)
+        if [ ! -e "$RUN/mic.busy" ]; then
+          : > "$RUN/mic.busy" 2>/dev/null || true
+          ( mic_job ) >/dev/null 2>&1 9>&- &
+        fi ;;
     esac
     last_audio=$SECONDS
     return 0
