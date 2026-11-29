@@ -131,6 +131,11 @@ else warn "voz no instalada (./install.sh --voice)"; fi
 echo "Camara"
 ls /dev/video* >/dev/null 2>&1 && ok "$(ls /dev/video* | tr '\n' ' ')" || warn "sin /dev/video*"
 command -v ffmpeg >/dev/null && ok "ffmpeg instalado" || warn "falta ffmpeg: ./install.sh --camera"
+camdev="${PCPI_CAMERA_DEVICE:-$(sed -n 's/^device *= *\(\/dev\/video[0-9]*\).*/\1/p' /etc/pcpi/pcpi.conf 2>/dev/null | head -1)}"; camdev="${camdev:-/dev/video0}"
+if command -v ffmpeg >/dev/null && [ -e "$camdev" ]; then          # prueba real: sacar UN fotograma (un /dev/video* puede existir y no dar imagen)
+  if timeout 10 ffmpeg -loglevel error -f v4l2 -video_size 640x480 -i "$camdev" -frames:v 1 -f null - >/dev/null 2>&1; then ok "la camara da imagen (1 fotograma de $camdev)"
+  else warn "$camdev existe pero no da imagen: otro programa la usa, o no es la camara (prueba /dev/video2) o pide otra resolucion. Mira ffmpeg -f v4l2 -list_formats all -i $camdev"; fi
+fi
 id -nG | grep -qw video && ok "usuario en el grupo video" || warn "tu usuario no esta en el grupo video (cierra sesion tras ./install.sh --camera)"
 
 echo "Wi-Fi y pantallas de Inicio/Carga"

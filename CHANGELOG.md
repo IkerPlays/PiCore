@@ -6,6 +6,11 @@
 
 
 
+## Doctor: prueba la camara de verdad
+
+- `pcpi-doctor` ya no se fia de que exista `/dev/video0`: saca **un fotograma** con `ffmpeg` y avisa si el dispositivo existe pero no da imagen (otro programa lo usa, no es la cámara, resolución distinta). Usa `[camera] device` o `PCPI_CAMERA_DEVICE`
+- Probado con un `ffmpeg` simulado; **sin probar con una cámara real**
+
 ## «Probar micrófono» en la hoja Audio y Bluetooth
 
 - Botón bajo la lista de micrófonos: la sesión graba 3 s (`pcpi-sound mic-test`) y la hoja dice «Se oye bien», «bajo», «saturado» o «silencio»
