@@ -352,6 +352,22 @@ class SessionTest(_SesionBase):
         self.assertFalse(Path("/tmp/pwn").exists())
 
 
+class MarcaVieja(_SesionBase):
+    """Una marca bt.busy / mic.busy de una sesion anterior (que murio a mitad) no debe bloquear nada para siempre."""
+
+    def antes(self):
+        self.run_dir.mkdir(exist_ok=True)
+        (self.run_dir / "bt.busy").write_text("")
+        (self.run_dir / "mic.busy").write_text("")
+
+    def test_stale_busy_marks_are_cleared_at_start(self):
+        self.assertTrue(self.esperar(lambda: (self.estado() or {}).get("available")))
+        self.assertFalse((self.run_dir / "bt.busy").exists())
+        self.assertFalse((self.run_dir / "mic.busy").exists())
+        (self.run_dir / "bt").write_text("connect AA:BB:CC:DD:EE:FF\n")           # y una orden nueva SI se atiende
+        self.assertTrue(self.esperar(lambda: "bt connect AA:BB:CC:DD:EE:FF" in self.log.read_text()), self.log.read_text())
+
+
 class ReconexionTest(_SesionBase):
     """Al arrancar la sesion se reconecta solo al ultimo aparato recordado (una vez)."""
 

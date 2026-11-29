@@ -6,6 +6,11 @@
 
 
 
+## Arreglo: un Bluetooth o una prueba de micro colgados ya no bloquean para siempre
+
+- Si `pcpi-session` moría a mitad de una operación, `/run/pcpi/bt.busy` (o `mic.busy`) quedaba y las órdenes de Bluetooth y la prueba del micrófono se ignoraban hasta reiniciar la Pi. Ahora la sesión limpia esas marcas al arrancar
+- Test nuevo (comprobado: falla sin el arreglo)
+
 ## Iker y Dev: botones que se pueden tocar
 
 - A 1024 px (y menos) la barra de Iker pasa a «solo icono» y USB, Duplicar, Fijar, PDF e Internet quedaban en **21 px de alto**; ahora 42 px. Las etiquetas de Iker y los atajos de Dev pasan de 27-29 a 38 px

@@ -413,6 +413,8 @@ sync_update() {
 }
 
 mkdir -p "$RUN" 2>/dev/null || true
+# Marcas de «operacion en curso» de una sesion anterior que murio a mitad: sin esto el Bluetooth y la prueba del microfono se quedarian bloqueados
+rm -f "$RUN/bt.busy" "$RUN/mic.busy" 2>/dev/null || true
 launched_at="$(now_s)"; restarts=(); cooldown_until=0
 boot=1; [ -e "$RUN/booted" ] && boot=0          # /run es RAM: tras cada encendido no existe
 
