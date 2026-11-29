@@ -6,6 +6,10 @@
 
 
 
+## Hoja de audio: botones que se pueden tocar con el dedo
+
+- «Probar sonido», «Probar micrófono» y «Buscar aparatos» medían solo 24 px de alto (pensados para ratón); ahora 46 px como el botón de volumen. Medido en el navegador a 1024x600 y 800x480, y la prueba de la hoja lo comprueba (>= 40 px, salvo los interruptores)
+
 ## Web: tres tarjetas nuevas en «Para qué sirve»
 
 - Auriculares y altavoces Bluetooth (con la nota de que está sin probar con aparatos reales), diagnóstico con `pcpi-doctor` y copias/actualizaciones. La rejilla queda en 3 x 3. Revisado con una captura en el navegador
