@@ -6,6 +6,10 @@
 
 
 
+## `pcpi-setup micro` avisa si no se oye
+
+- Tras grabar los 3 s, el asistente analiza el audio y dice «No oigo nada», «Se oye muy bajo», «saturado» o «Se oye bien» antes de preguntarte; así no guardas un micrófono mudo. Probado con grabaciones simuladas
+
 ## Doctor: prueba la camara de verdad
 
 - `pcpi-doctor` ya no se fia de que exista `/dev/video0`: saca **un fotograma** con `ffmpeg` y avisa si el dispositivo existe pero no da imagen (otro programa lo usa, no es la cámara, resolución distinta). Usa `[camera] device` o `PCPI_CAMERA_DEVICE`

@@ -63,6 +63,25 @@ step_pihole() {
   put pihole password "$pw"; ok "Guardado."; CHANGED="$CHANGED home"
 }
 
+# Analiza un WAV grabado y dice (en una linea) si se oye: «silencio», «bajo», «saturado» o «bien»; nada si no puede leerlo.
+wav_level() {
+  python3 - "$1" 2>/dev/null <<'PY'
+import struct, sys, wave
+try:
+    with wave.open(sys.argv[1]) as w:
+        data = w.readframes(w.getnframes())
+        if w.getsampwidth() != 2:
+            raise ValueError
+except (OSError, EOFError, ValueError, wave.Error):
+    sys.exit(0)
+n = len(data) // 2
+if n == 0:
+    sys.exit(0)
+peak = 100.0 * max(abs(s) for s in struct.unpack("<%dh" % n, data[:n * 2])) / 32768
+print("silencio" if peak < 1 else "bajo" if peak < 5 else "saturado" if peak >= 98 else "bien")
+PY
+}
+
 step_mic() {
   title "3. Micrófono"
   command -v arecord >/dev/null || { bad "Falta arecord (sudo apt install alsa-utils)."; return; }
@@ -75,6 +94,12 @@ step_mic() {
   echo "Voy a grabar 3 segundos. Di algo (por ejemplo: «probando uno dos tres»)."
   read -r -p "Pulsa Enter y habla... " _ || true
   if arecord -q -D "$dev" -d 3 -f S16_LE -r 16000 -c 1 "$tmp" 2>/dev/null; then
+    case "$(wav_level "$tmp")" in
+      silencio) warn "No oigo nada en la grabación: ¿el micrófono está silenciado o es otro el elegido?" ;;
+      bajo)     warn "Se oye muy bajo: acércate o sube el volumen de entrada." ;;
+      saturado) warn "Se oye saturado: baja el volumen de entrada o aléjate." ;;
+      bien)     ok "Se oye bien." ;;
+    esac
     echo "Ahora te reproduzco lo grabado:"; aplay -q "$tmp" 2>/dev/null || warn "No he podido reproducirlo (¿salida de audio?)."
     if yn "¿Te has oído bien?"; then put voice device "$dev"; ok "Micrófono guardado: $dev"; CHANGED="$CHANGED voice"
     else warn "No lo guardo. Prueba con otra opción o revisa el volumen del micrófono."; fi

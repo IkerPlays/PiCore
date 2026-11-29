@@ -97,6 +97,23 @@ class SetupWizardTest(unittest.TestCase):
         self.assertIn("arecord -q -D plughw:3,0 -d 3", calls)
         self.assertIn("aplay", calls)
 
+    def test_mic_level_is_reported_from_the_recording(self):
+        import sys
+        def grabar(amp):
+            w = Path(self.bin) / "grab.py"
+            w.write_text("import struct, sys, wave\nw = wave.open(sys.argv[1], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)\n"
+                         "w.writeframes(b''.join(struct.pack('<h', %d if i %% 2 else -%d) for i in range(8000))); w.close()\n" % (amp, amp))
+            shim(self.bin, "arecord", 'case "$1" in -l) cat <<EOF\n%s\nEOF\n;; *) echo "arecord $*" >> %s; for a; do last=$a; done; %s %s "$last";; esac\n'
+                 % (ARECORD_L, self.log, sys.executable, w))
+        grabar(0)
+        self.assertIn("No oigo nada", self.run_wizard("micro", "1\n\nn\n").stdout)
+        grabar(1000)
+        self.assertIn("Se oye muy bajo", self.run_wizard("micro", "1\n\nn\n").stdout)
+        grabar(12000)
+        self.assertIn("Se oye bien", self.run_wizard("micro", "1\n\nn\n").stdout)
+        grabar(32767)
+        self.assertIn("saturado", self.run_wizard("micro", "1\n\nn\n").stdout)
+
     def test_mic_not_heard_is_not_saved(self):
         self.run_wizard("micro", "1\n\nn\n")
         self.assertEqual(self.get("voice", "device"), "default")
