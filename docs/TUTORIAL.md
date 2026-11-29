@@ -78,6 +78,18 @@ Abre <http://127.0.0.1:8080> en el navegador.
 
 En la misma terminal puedes **escribir órdenes de voz**: `hey jarvis qué hora es`, `hey jarvis modo iker`, `hey jarvis muestra la cámara`. Usa el mismo código que la Pi. `Ctrl+C` para salir.
 
+
+### Probar la pantalla táctil y la cámara con tu portátil (antes de que llegue la Pi)
+
+Cuando te lleguen las piezas puedes comprobar que funcionan **sin la Pi**:
+
+1. **Pantalla:** cable HDMI normal (no el micro-HDMI) al portátil y, si es táctil, su cable USB a un puerto USB del portátil. En Windows pulsa `Win + P` y elige «Ampliar».
+2. **Táctil:** toca la pantalla; el cursor debería moverse. Si responde en la pantalla del portátil en vez de en la táctil, se corrige en Windows en *Configuración → Sistema → Pantalla táctil* (o «Calibrar la pantalla para entrada táctil»).
+3. **Interfaz de PiCore:** abre la demo web o el emulador en esa pantalla, a pantalla completa (`F11`), y prueba los botones, el teclado en pantalla y los gestos.
+4. **Cámara y micro (si son USB):** enchúfalos al portátil; deben salir como cámara y micrófono sin instalar nada. Mira la imagen en la app *Cámara* de Windows y el micrófono en *Configuración → Sistema → Sonido → Entrada*.
+
+Esto **no** prueba el audio de la Pi, el brillo, el Bluetooth ni el autoarranque: eso solo se ve con la Pi real ([lista del primer día](PRIMER_DIA.md)).
+
 ---
 
 ## Paso 1: comprar
