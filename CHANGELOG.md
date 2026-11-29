@@ -6,6 +6,11 @@
 
 
 
+## Zona tactil mas grande en la barra y los interruptores
+
+- Los iconos de la barra de Casa (34 px) y los interruptores (32-34 px) eran pequeños para un dedo. Sin cambiar lo que se ve, la zona que responde al toque pasa a ~44 px con un pseudo-elemento transparente (los iconos vecinos distan 5 px, así que no se pisan)
+- Medido en el navegador con `elementFromPoint`; la prueba de la hoja de audio lo comprueba
+
 ## Hoja de audio: botones que se pueden tocar con el dedo
 
 - «Probar sonido», «Probar micrófono» y «Buscar aparatos» medían solo 24 px de alto (pensados para ratón); ahora 46 px como el botón de volumen. Medido en el navegador a 1024x600 y 800x480, y la prueba de la hoja lo comprueba (>= 40 px, salvo los interruptores)

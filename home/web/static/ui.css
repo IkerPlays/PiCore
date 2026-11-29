@@ -195,3 +195,9 @@ input[type=range]::-webkit-slider-thumb { transition:transform .18s var(--ease, 
 input[type=range]::-moz-range-thumb { transition:transform .18s var(--ease, ease); }
 input[type=range]:active::-webkit-slider-thumb { transform:scale(1.14); box-shadow:0 0 0 8px color-mix(in srgb, var(--acc) 28%, transparent), 0 2px 10px #0006; }
 input[type=range]:active::-moz-range-thumb { transform:scale(1.14); }
+
+/* Zona tactil: los iconos de la barra (34 px) y los interruptores (32-34 px) son pequeños para un dedo; se amplia la zona que responde al toque
+   (sin cambiar lo que se ve) con un pseudo-elemento transparente. Los iconos vecinos distan 5 px, asi que no se pisan. */
+.chip { position:relative; }
+.chip::before { content:""; position:absolute; inset:-6px -4px; }   /* el borde de 1 px no cuenta: 44 px de alto */
+.sw::before, .pf .tg::before, #newalarm .tg::before { content:""; position:absolute; inset:-8px -4px; }

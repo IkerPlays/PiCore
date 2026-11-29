@@ -49,6 +49,8 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra }
     const cierra = await c.waitForFunction(id => !document.getElementById(id).classList.contains('on'), panel, { timeout: 9000 }).then(() => true).catch(() => false);
     check('«cierra esto» la cierra (' + panel + ')', cierra);
   }
+  const chip = await c.evaluate(() => { const r = document.getElementById('chip-sys').getBoundingClientRect(); const h = [1, 2, 3, 4].map(d => { const e = document.elementFromPoint(r.left + r.width / 2, r.bottom + d); return e && e.id; }); return h.join(','); });
+  check('los iconos de la barra responden al toque un poco fuera de su dibujo (zona >= 44 px)', chip === 'chip-sys,chip-sys,chip-sys,chip-sys', String(chip));
   // --- audio y Bluetooth (aparatos de mentira): elegir salida, emparejar/conectar y que el sonido salga por los auriculares
   await c.evaluate(() => window.PCPI_DEMO.say('abre el bluetooth'));
   check('la voz abre la hoja de audio y Bluetooth', await c.waitForFunction(() => document.getElementById('apanel').classList.contains('on'), null, { timeout: 9000 }).then(() => true).catch(() => false));
@@ -60,6 +62,8 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra }
   check('elegir otra salida la cambia', await c.waitForFunction(() => [...document.querySelectorAll('#a-out .adev.on .nm')].some(x => x.textContent === 'Altavoz de la Pi'), null, { timeout: 9000 }).then(() => true).catch(() => false));
   const chicos = await c.evaluate(() => [...document.querySelectorAll('#apanel button:not(.sw)')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.height < 40 || r.width < 40); }).map(b => (b.id || b.textContent.trim()) + ':' + Math.round(b.getBoundingClientRect().height)));
   check('los botones de la hoja de audio se pueden tocar con el dedo (>= 40 px)', chicos.length === 0, chicos.join(', '));
+  const sw = await c.evaluate(() => { const s = document.getElementById('a-bt-sw').getBoundingClientRect(); const f = document.elementFromPoint(s.left + s.width / 2, s.bottom + 5); return f && f.id; });
+  check('el interruptor de Bluetooth responde al toque un poco fuera de su dibujo', sw === 'a-bt-sw', String(sw));
   await c.click('#a-test');
   check('«Probar sonido» de la hoja de audio dice que suena', await c.waitForFunction(() => document.getElementById('a-test-msg').textContent === 'Sonando…', null, { timeout: 3000 }).then(() => true).catch(() => false));
   await c.click('#a-mic');
