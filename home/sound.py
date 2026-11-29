@@ -188,6 +188,43 @@ def test_wav():
     return buf.getvalue()
 
 
+def analyze_pcm(data):
+    """PCM S16_LE mono -> (pico %, rms %) sobre el maximo posible (32768). Sin datos: (0, 0)."""
+    n = len(data) // 2
+    if n == 0:
+        return 0.0, 0.0
+    samples = struct.unpack("<%dh" % n, data[:n * 2])
+    peak = max(abs(s) for s in samples)
+    rms = math.sqrt(sum(s * s for s in samples) / n)
+    return round(100.0 * peak / 32768, 1), round(100.0 * rms / 32768, 1)
+
+
+def mic_level_verdict(peak):
+    """Texto en espanol para el pico (% del maximo) de una grabacion de prueba."""
+    if peak < 1:
+        return "silencio", "No oigo nada: ¿el micrófono está silenciado, desconectado o es otro el elegido?"
+    if peak < 5:
+        return "bajo", "Se oye muy bajo: acércate al micrófono o sube su volumen"
+    if peak >= 98:
+        return "saturado", "Se oye saturado: baja el volumen de entrada o aléjate"
+    return "bien", "Se oye bien"
+
+
+def mic_test(seconds=3, device="default", run=subprocess.run):
+    """Graba unos segundos del microfono y dice si se oye. {ok, peak, rms, level, message}; ok=False si no pudo grabar."""
+    seconds = max(1, min(10, int(seconds)))
+    try:
+        r = run(["arecord", "-q", "-D", str(device), "-d", str(seconds), "-f", "S16_LE", "-r", "16000", "-c", "1", "-t", "raw"],
+                capture_output=True, timeout=seconds + 6)
+    except (OSError, subprocess.TimeoutExpired):
+        return {"ok": False, "peak": 0.0, "rms": 0.0, "level": "error", "message": "No pude grabar: ¿está instalado arecord y hay micrófono?"}
+    if r.returncode != 0 or not r.stdout:
+        return {"ok": False, "peak": 0.0, "rms": 0.0, "level": "error", "message": "No pude grabar del micrófono «%s». Mira 'arecord -l'" % device}
+    peak, rms = analyze_pcm(r.stdout)
+    level, msg = mic_level_verdict(peak)
+    return {"ok": True, "peak": peak, "rms": rms, "level": level, "message": msg}
+
+
 def play_test(run=subprocess.run):
     """Suena la prueba por el altavoz por defecto. True si algun reproductor lo hizo."""
     wav = test_wav()

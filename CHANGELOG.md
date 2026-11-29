@@ -6,6 +6,11 @@
 
 
 
+## `pcpi-sound mic-test`: ¿se oye el microfono?
+
+- Graba 3 s (1-10) del micrófono por defecto (`PCPI_MIC_DEVICE` para otro) y dice si se oye bien, bajo, saturado o nada; devuelve JSON y código 1 si no se oye
+- Pensado para el primer día con la cámara USB con micro. Probado con `arecord` simulado; **sin probar con un micrófono real**
+
 ## Lista de comprobacion para el dia que llegue la Pi
 
 - Nuevo `docs/PRIMER_DIA.md`: que hacer antes de que llegue, orden de montaje, que significan las luces, instalacion, diez pruebas en orden con su criterio de exito y como contar un fallo. Enlazado desde el README

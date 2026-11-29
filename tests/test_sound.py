@@ -207,6 +207,34 @@ class ControlTest(unittest.TestCase):
         self.assertEqual([c[0] for c in calls], ["aplay", "paplay"])
         self.assertFalse(sound.play_test(fake_run({})))
 
+    def test_mic_test_levels(self):
+        import struct
+        def pcm(amp, n=1600):
+            return b"".join(struct.pack("<h", amp if i % 2 else -amp) for i in range(n))
+        def grabar(data, code=0):
+            def run(cmd, **kw):
+                return subprocess.CompletedProcess(cmd, code, stdout=data, stderr=b"")
+            return run
+        self.assertEqual(sound.analyze_pcm(b""), (0.0, 0.0))
+        self.assertEqual(sound.analyze_pcm(pcm(16384))[0], 50.0)
+        r = sound.mic_test(3, "default", grabar(pcm(16384)))
+        self.assertTrue(r["ok"] and r["level"] == "bien")
+        self.assertEqual(sound.mic_test(3, "default", grabar(pcm(0)))["level"], "silencio")
+        self.assertEqual(sound.mic_test(3, "default", grabar(pcm(600)))["level"], "bajo")
+        self.assertEqual(sound.mic_test(3, "default", grabar(pcm(32767)))["level"], "saturado")
+        r = sound.mic_test(3, "default", grabar(b"", 1))                  # arecord falla: no es un silencio, es un error
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["level"], "error")
+
+    def test_mic_test_clamps_seconds_and_survives_missing_arecord(self):
+        calls = []
+        def run(cmd, **kw):
+            calls.append(cmd)
+            raise OSError("no hay arecord")
+        self.assertFalse(sound.mic_test(999, "plughw:2,0", run)["ok"])
+        self.assertEqual(calls[0][calls[0].index("-d") + 1], "10")           # tope de 10 s
+        self.assertEqual(calls[0][calls[0].index("-D") + 1], "plughw:2,0")
+
 
 def shim(d, name, body):
     p = Path(d) / name
@@ -237,6 +265,19 @@ class CliTest(unittest.TestCase):
         r = self.run_cli("test")
         self.assertEqual(r.returncode, 0)
         self.assertTrue((self.t / "played.wav").read_bytes().startswith(b"RIFF"))
+
+    def test_mic_test_cli(self):
+        import struct
+        data = b"".join(struct.pack("<h", 12000 if i % 2 else -12000) for i in range(16000))
+        (self.t / "mic.raw").write_bytes(data)
+        shim(self.shims, "arecord", "cat %s\n" % (self.t / "mic.raw"))
+        r = self.run_cli("mic-test", "1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        d = json.loads(r.stdout)
+        self.assertTrue(d["ok"])
+        self.assertEqual(d["level"], "bien")
+        (self.t / "mic.raw").write_bytes(bytes(32000))                      # todo ceros: silencio -> codigo 1
+        self.assertEqual(self.run_cli("mic-test", "1").returncode, 1)
 
     def test_bad_arguments(self):
         self.assertEqual(self.run_cli("volume", "mucho").returncode, 2)

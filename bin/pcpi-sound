@@ -8,6 +8,7 @@
   pcpi-sound devices         salidas y entradas de audio (incluye Bluetooth) en JSON
   pcpi-sound use-output 58   elige la salida (el numero sale de «devices»)
   pcpi-sound use-input 59    elige la entrada (microfono)
+  pcpi-sound mic-test [seg]  graba 3 s del microfono (habla o da palmadas) y dice si se oye bien
   pcpi-sound use-bluetooth AA:BB:CC:DD:EE:FF   deja como salida ese aparato Bluetooth (ya conectado)
 
 Usa PipeWire (wpctl) o, si no esta, ALSA (amixer)."""
@@ -42,6 +43,12 @@ def main(argv):
             out = sound.use_bluetooth(argv[2])
             print(json.dumps(out, ensure_ascii=False))
             return 0 if out["ok"] else 1
+        elif cmd == "mic-test":
+            print("Grabando… habla o da palmadas", file=sys.stderr)
+            out = sound.mic_test(int(argv[2]) if len(argv) > 2 and argv[2].isdigit() else 3, os.environ.get("PCPI_MIC_DEVICE", "default"))
+            print(json.dumps(out, ensure_ascii=False))
+            print(out["message"], file=sys.stderr)
+            return 0 if out["ok"] and out["level"] != "silencio" else 1
         elif cmd == "test":
             ok = sound.play_test()
             print("Sonando…" if ok else "No pude reproducir: ¿hay altavoz y aplay/paplay/pw-play?", file=sys.stdout if ok else sys.stderr)
