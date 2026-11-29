@@ -775,9 +775,19 @@ function btRow(d) {
   if (d.connected) act("Desconectar", {action: "disconnect", address: d.address}, "Desconectar");
   else if (d.paired) act("Conectar", {action: "connect", address: d.address}, "Conectar");
   else act("Emparejar", {action: "pair", address: d.address}, "Emparejar");
-  if (d.paired) act("Olvidar", {action: "forget", address: d.address}, "Olvidar");
+  if (d.paired) {                       // «Olvidar» borra el emparejamiento: pide una segunda pulsacion (3 s) para evitar un toque sin querer
+    const armado = forgetArmed.addr === d.address && Date.now() < forgetArmed.until;
+    const x = document.createElement("button"); x.type = "button"; x.className = armado ? "danger armed" : "";
+    x.textContent = armado ? "¿Seguro?" : "Olvidar"; x.setAttribute("aria-label", (armado ? "Confirmar olvidar " : "Olvidar ") + d.name); x.disabled = !!(btState && btState.busy);
+    x.onclick = () => {
+      if (armado) { forgetArmed = {addr: "", until: 0}; sendBt({action: "forget", address: d.address}); btHint = ""; return; }
+      forgetArmed = {addr: d.address, until: Date.now() + 3000}; renderAudio(); setTimeout(renderAudio, 3100);
+    };
+    row.append(x);
+  }
   return row;
 }
+var forgetArmed = {addr: "", until: 0};
 function renderAudio() {
   if (!$("apanel").classList.contains("on")) return;
   const au = audio || {}, outs = au.outputs || [], ins = au.inputs || [];

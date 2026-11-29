@@ -6,6 +6,10 @@
 
 
 
+## Bluetooth: «Olvidar» pide confirmación
+
+- Con los botones más grandes, un toque sin querer podía borrar un emparejamiento. Ahora la primera pulsación cambia el botón a «¿Seguro?» (3 s) y solo la segunda olvida el aparato. Probado en el navegador (un toque no borra, dos sí)
+
 ## Arreglo: un Bluetooth o una prueba de micro colgados ya no bloquean para siempre
 
 - Si `pcpi-session` moría a mitad de una operación, `/run/pcpi/bt.busy` (o `mic.busy`) quedaba y las órdenes de Bluetooth y la prueba del micrófono se ignoraban hasta reiniciar la Pi. Ahora la sesión limpia esas marcas al arrancar

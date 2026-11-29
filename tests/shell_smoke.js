@@ -55,7 +55,11 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra }
   await c.evaluate(() => window.PCPI_DEMO.say('abre el bluetooth'));
   check('la voz abre la hoja de audio y Bluetooth', await c.waitForFunction(() => document.getElementById('apanel').classList.contains('on'), null, { timeout: 9000 }).then(() => true).catch(() => false));
   check('la hoja lista el altavoz de la Pi y los auriculares de ejemplo', await c.waitForFunction(() => document.querySelectorAll('#a-out .adev').length >= 1 && document.querySelectorAll('#a-bt .adev').length >= 1, null, { timeout: 9000 }).then(() => true).catch(() => false));
-  await c.click('#a-bt button[aria-label="Conectar Auriculares demo"]');
+  await c.click('#a-bt button[aria-label="Olvidar Auriculares demo"]');
+  check('«Olvidar» pide confirmación (¿Seguro?) y no borra con un solo toque', await c.waitForFunction(() => [...document.querySelectorAll('#a-bt button.armed')].some(b => b.textContent === '¿Seguro?') && document.querySelectorAll('#a-bt .adev').length >= 1, null, { timeout: 3000 }).then(() => true).catch(() => false));
+  await c.click('#a-bt button.armed');
+  check('con la segunda pulsación «Olvidar» sí lo olvida (vuelve a ofrecer Emparejar)', await c.waitForSelector('#a-bt button[aria-label="Emparejar Auriculares demo"]', { timeout: 6000 }).then(() => true).catch(() => false));
+  await c.click('#a-bt button[aria-label="Emparejar Auriculares demo"]');
   check('conectar los auriculares los deja como salida de sonido (En uso)', await c.waitForFunction(() => [...document.querySelectorAll('#a-out .adev.on .nm')].some(x => x.textContent === 'Auriculares demo'), null, { timeout: 12000 }).then(() => true).catch(() => false));
   check('aparece el icono de Bluetooth en Casa', await c.evaluate(() => !document.getElementById('chip-bt').hidden));
   await c.click('#a-out .adev:not(.on)'); // vuelve al altavoz de la Pi
