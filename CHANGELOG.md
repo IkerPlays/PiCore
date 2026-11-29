@@ -6,6 +6,10 @@
 
 
 
+## Web: tres tarjetas nuevas en «Para qué sirve»
+
+- Auriculares y altavoces Bluetooth (con la nota de que está sin probar con aparatos reales), diagnóstico con `pcpi-doctor` y copias/actualizaciones. La rejilla queda en 3 x 3. Revisado con una captura en el navegador
+
 ## `pcpi-setup micro` avisa si no se oye
 
 - Tras grabar los 3 s, el asistente analiza el audio y dice «No oigo nada», «Se oye muy bajo», «saturado» o «Se oye bien» antes de preguntarte; así no guardas un micrófono mudo. Probado con grabaciones simuladas
