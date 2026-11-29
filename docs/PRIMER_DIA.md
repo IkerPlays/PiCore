@@ -45,7 +45,7 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 | 5 | Wi-Fi | Icono de wifi | Se ve la red y hay internet |
 | 6 | Micrófono | `arecord -l` y luego `pcpi-sound mic-test` (habla o da palmadas durante 3 s) | Dice «Se oye bien». También puedes usar el botón **Probar micrófono** de Casa → Sistema → Audio y Bluetooth. Si dice silencio o bajo, mira el micrófono elegido ahí |
 | 7 | Cámara | `ls /dev/video*`, `pcpi-doctor` (saca un fotograma de prueba) y el botón de cámara de Casa | Sale la imagen. Si la cámara tiene dos `/dev/video*`, la de imagen suele ser la primera (`video0`) |
-| 8 | Voz | `./install.sh --voice`, decir «Hey Jarvis, qué hora es» | Pitido y respuesta hablada |
+| 8 | Voz (si falla con «busy», mira [VOICE.md](VOICE.md#cambiar-el-micrófono)) | `./install.sh --voice`, decir «Hey Jarvis, qué hora es» | Pitido y respuesta hablada |
 | 9 | Bluetooth | Casa → Sistema → Audio y Bluetooth | Aparece tu aparato, se conecta y suena por él |
 | 10 | Mini pantalla | Solo si ya llegó: [Paso 10](TUTORIAL.md#paso-10-mini-pantalla-de-estado-opcional), `sudo i2cdetect -y 1` | Sale `3c` |
 
