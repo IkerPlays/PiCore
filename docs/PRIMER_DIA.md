@@ -1,0 +1,61 @@
+# El día que llegue la Raspberry Pi: lista de comprobación
+
+Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está en el [tutorial](TUTORIAL.md); aquí solo van **el orden, qué mirar y qué hacer si falla**.
+
+> **Sé claro con tu yo del futuro:** PiCore está probado con tests automáticos, un «Pi virtual» y simulaciones. **Nunca se ha probado en una Raspberry Pi real**, así que algo fallará. Eso es normal: cada fallo que apuntes ayuda a arreglarlo. Haz las pruebas **una a una**: si cambias tres cosas a la vez, no sabrás cuál rompió algo.
+
+## Antes de que llegue (puedes hacerlo ya)
+
+- [ ] Grabar la microSD con Raspberry Pi Imager desde tu PC ([Paso 2](TUTORIAL.md#paso-2-preparar-la-microsd)): usuario, contraseña, Wi-Fi de casa y SSH activado
+- [ ] Probar la pantalla táctil y la cámara con el micro en tu portátil (si no responden ahí, no es culpa de la Pi)
+- [ ] Probar el emulador (`make emulate`) y apuntar qué te falta o qué no entiendes
+- [ ] Tener a mano: cargador oficial de la Pi 5 (27 W), cable micro-HDMI a HDMI, USB del táctil, teclado
+- [ ] Descargar este repositorio al portátil por si no hay internet en la Pi al principio
+
+## Orden de montaje (con todo **apagado y desenchufado**)
+
+1. [ ] Poner la microSD y el disipador o ventilador, si lo llevas
+2. [ ] Pantalla: cable **micro-HDMI** a la Pi (el puerto **más cercano al USB-C de alimentación**, HDMI0) y el otro extremo a la pantalla
+3. [ ] USB del táctil a un puerto USB de la Pi
+4. [ ] Cámara y micrófono por USB
+5. [ ] **Lo último:** alimentación. La pantalla debe encenderse y salir el escritorio en 1–2 minutos
+
+| Si ves… | Haz… |
+|---|---|
+| Pantalla negra y la luz verde de la Pi parpadea | Revisa que la microSD está bien puesta y que el Imager terminó sin errores |
+| Pantalla negra y la luz roja fija, sin verde | Falta alimentación suficiente: usa el cargador oficial de 27 W |
+| Imagen cortada o de otro tamaño | [Paso 4](TUTORIAL.md#paso-4-primer-arranque): resolución `1024x600` |
+| El táctil no responde | Otro puerto o cable USB; en la Pi 5 prueba los puertos azules (USB 3) y los negros por separado |
+
+## Instalar y primera comprobación
+
+1. [ ] `sudo apt update && sudo apt full-upgrade -y` y reiniciar ([Paso 4](TUTORIAL.md#paso-4-primer-arranque))
+2. [ ] Clonar e instalar ([Paso 5](TUTORIAL.md#paso-5-meter-el-código-en-la-pi-e-instalarlo)); empieza **sin opciones extra** y añade después lo que quieras (`--voice`, `--camera`, `--stats`...)
+3. [ ] `pcpi-doctor` y **mirar los avisos amarillos y rojos** uno por uno
+4. [ ] Reiniciar: tiene que arrancar solo el vídeo de inicio, la carga y la pantalla de Casa
+
+## Probar cada cosa, en este orden
+
+| # | Prueba | Cómo | Qué es éxito |
+|---|---|---|---|
+| 1 | Pantalla de Casa | Mirar y tocar | Reloj, tiempo y botones responden al tacto |
+| 2 | Brillo | Icono del sol → deslizante | Cambia el brillo de verdad (si no, `pcpi-doctor` lo dice) |
+| 3 | Sonido | Icono del sol → **Probar sonido** | Suenan dos tonos suaves por el altavoz o HDMI |
+| 4 | Modos | `pcpi-mode iker`, `pcpi-mode home` | Sale la pantalla de carga y cambia el modo |
+| 5 | Wi-Fi | Icono de wifi | Se ve la red y hay internet |
+| 6 | Micrófono | `arecord -l` y luego `arecord -d 3 -f cd prueba.wav && aplay prueba.wav` | Te oyes a ti mismo |
+| 7 | Cámara | `ls /dev/video*` y el botón de cámara de Casa | Sale la imagen |
+| 8 | Voz | `./install.sh --voice`, decir «Hey Jarvis, qué hora es» | Pitido y respuesta hablada |
+| 9 | Bluetooth | Casa → Sistema → Audio y Bluetooth | Aparece tu aparato, se conecta y suena por él |
+| 10 | Mini pantalla | Solo si ya llegó: [Paso 10](TUTORIAL.md#paso-10-mini-pantalla-de-estado-opcional), `sudo i2cdetect -y 1` | Sale `3c` |
+
+## Cómo contarme un fallo (para que se pueda arreglar)
+
+Pega estas cuatro cosas:
+
+1. Lo que hiciste y lo que esperabas
+2. Lo que pasó de verdad (un pantallazo o la foto de la pantalla)
+3. La salida de `pcpi-doctor`
+4. Las últimas líneas del registro que toque: `journalctl -u pcpi-home -n 50` (servidor) o `journalctl --user -u pcpi-voice -n 50` (voz)
+
+Y la versión de PiCore: sale arriba en la hoja **Sistema**.

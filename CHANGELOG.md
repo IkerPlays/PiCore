@@ -6,6 +6,11 @@
 
 
 
+## Lista de comprobacion para el dia que llegue la Pi
+
+- Nuevo `docs/PRIMER_DIA.md`: que hacer antes de que llegue, orden de montaje, que significan las luces, instalacion, diez pruebas en orden con su criterio de exito y como contar un fallo. Enlazado desde el README
+- Las luces y los sintomas son los habituales de la Pi 5 segun la documentacion, **no comprobados con una Pi real**
+
 ## Voz: enciende y apaga el Bluetooth
 
 - «enciende el Bluetooth» / «apaga el Bluetooth» (también en el simulador). Apagar el adaptador desconecta los aparatos. Sin probar con aparatos reales
