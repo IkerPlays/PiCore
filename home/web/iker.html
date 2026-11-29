@@ -16,10 +16,10 @@
   header { grid-column:1 / span 2; display:flex; align-items:center; gap:8px; padding:0 12px; background:var(--side); border-bottom:1px solid var(--line); }
   header .title { font-weight:700; font-size:18px; margin-right:auto; }
   @media (max-width:1180px) {            /* la barra no cabia en 1024 px y «Salir» quedaba fuera: los botones secundarios pasan a solo icono (el texto sigue para lectores de pantalla) */
-    #usb, #dup, #pin, #pdf, #web { font-size:0 !important; gap:0 !important; padding:0 13px !important; }
+    #usb, #dup, #pin, #pdf, #web { font-size:0 !important; gap:0 !important; padding:0 13px !important; min-height:42px; min-width:46px; }   /* solo icono: sin el minimo quedaban en 21 px de alto */
     #usb .ic, #dup .ic, #pin .ic, #pdf .ic, #web .ic { width:19px !important; height:19px !important; }
   }
-  @media (max-width:900px) { #new, #del { font-size:0 !important; gap:0 !important; padding:0 13px !important; } #new .ic, #del .ic { width:19px !important; height:19px !important; } header { gap:6px; } }
+  @media (max-width:900px) { #new, #del { font-size:0 !important; gap:0 !important; padding:0 13px !important; min-height:42px; min-width:46px; } #new .ic, #del .ic { width:19px !important; height:19px !important; } header { gap:6px; } }
   button { font:inherit; font-size:16px; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:12px; padding:9px 14px; cursor:pointer; }
   button:hover { border-color:var(--acc); }
   button:active, button.primary { background:var(--acc); color:var(--acc-fg); border-color:var(--acc); }
@@ -35,7 +35,7 @@
   mark { background:#ffd54a66; color:inherit; border-radius:3px; }
   aside .empty { color:var(--dim); padding:16px 8px; font-size:15px; line-height:1.4; }
   #tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-  #tags button { font-size:14px; padding:5px 10px; border-radius:999px; }
+  #tags button { font-size:14px; padding:5px 12px; border-radius:999px; min-height:38px; }
   .ncount { font-size:12px; color:var(--dim); padding:2px 6px 6px; }
   #pin.on { background:var(--acc); color:var(--acc-fg); border-color:var(--acc); }
   #tags button.on { background:var(--acc); color:var(--acc-fg); border-color:var(--acc); }

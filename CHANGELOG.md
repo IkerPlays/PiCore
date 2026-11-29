@@ -6,6 +6,11 @@
 
 
 
+## Iker y Dev: botones que se pueden tocar
+
+- A 1024 px (y menos) la barra de Iker pasa a «solo icono» y USB, Duplicar, Fijar, PDF e Internet quedaban en **21 px de alto**; ahora 42 px. Las etiquetas de Iker y los atajos de Dev pasan de 27-29 a 38 px
+- La prueba de desbordes ahora también falla si esos botones bajan de 36 px (comprobado: falla sin el arreglo)
+
 ## Zona tactil mas grande en la barra y los interruptores
 
 - Los iconos de la barra de Casa (34 px) y los interruptores (32-34 px) eran pequeños para un dedo. Sin cambiar lo que se ve, la zona que responde al toque pasa a ~44 px con un pseudo-elemento transparente (los iconos vecinos distan 5 px, así que no se pisan)

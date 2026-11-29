@@ -14,6 +14,10 @@ const base = process.argv[2];
         sw: document.documentElement.scrollWidth, iw: innerWidth,
         fuera: [...document.querySelectorAll('button, input, .chip')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && (b.right > innerWidth + 1 || b.left < -1); }).map(e => e.id || e.className || e.tagName).slice(0, 5),
       }));
+      if (modo === 'iker') {      // la barra de Iker pasa a «solo icono» en pantallas estrechas: no pueden quedar de 21 px de alto (se tocan con el dedo)
+        const chicos = await p.evaluate(() => [...document.querySelectorAll('header button, #tags button')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && b.height < 36; }).map(e => e.id + ':' + Math.round(e.getBoundingClientRect().height)));
+        if (chicos.length) problemas.push(`${w}x${h} ${ruta}: botones demasiado bajos para el dedo (< 36 px): ${chicos.join(', ')}`);
+      }
       if (r.sw > r.iw || r.fuera.length) problemas.push(`${w}x${h} ${ruta}: scrollWidth ${r.sw} > ${r.iw}, fuera de la ventana: ${r.fuera.join(', ') || '-'}`);
       await p.close();
     }
