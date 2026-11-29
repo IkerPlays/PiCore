@@ -16,6 +16,15 @@ El detalle paso a paso, con fechas, está en el [registro de cambios](../CHANGEL
 - Por voz: «conecta los auriculares», «pon el sonido en el altavoz de la Pi», «qué micrófono uso».
 - Reconecta solo al último aparato al arrancar. Sin PIN; el micrófono Bluetooth es de manos libres. **Sin probar con aparatos reales.**
 - `pcpi-bt` y `pcpi-sound devices` en la terminal; `pcpi-doctor` comprueba adaptador, bloqueo y puente ALSA–PipeWire.
+- **Probar sonido** y **Probar micrófono** (graba 3 s y dice si se oye) en la misma hoja; en la terminal, `pcpi-sound mic-test`. `pcpi-setup micro` también avisa si no se oye.
+- Muestra la batería de los auriculares (si informan de ella) y «Olvidar» pide confirmar con una segunda pulsación.
+- `pcpi-doctor` saca un fotograma de prueba de la cámara.
+
+## Pantalla táctil
+
+- Botones y zonas de toque de al menos ~40–44 px en la barra de Casa, los interruptores, la hoja de audio y la barra de Iker (antes algunos medían 21–34 px). Hay pruebas automáticas que lo vigilan.
+- La carga ya no tiene el efecto «x2»: la barra sigue la carga real de 0 a 100 %.
+- Nueva lista para el día que llegue la Pi: [PRIMER_DIA.md](PRIMER_DIA.md).
 
 ## Voz (Whisper, sin nube)
 
