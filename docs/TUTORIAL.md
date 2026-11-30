@@ -62,7 +62,7 @@ cd PiCore
 python3 tools/emulate.py        # Linux / macOS (también vale: make emulate)
 ```
 
-En **Windows** no existe `make` ni `python3`; usa en su lugar (en `cmd` o PowerShell, dentro de la carpeta del proyecto):
+En **Windows** lo más fácil es el lanzador: haz **doble clic en `emular-windows.bat`** (en la carpeta del proyecto; necesita Python 3 instalado) y se abre el navegador con el arranque. Si prefieres la terminal, no existe `make` ni `python3`; usa en su lugar (en `cmd` o PowerShell, dentro de la carpeta del proyecto):
 
 ```
 python tools\emulate.py

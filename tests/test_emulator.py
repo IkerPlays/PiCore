@@ -51,6 +51,21 @@ class EmulatorTest(unittest.TestCase):
             p.wait(5)
 
 
+class LanzadorWindowsTest(unittest.TestCase):
+    """emular-windows.bat: doble clic en Windows. Se comprueba lo que se puede sin Windows: que existe, que termina las lineas con CRLF
+    (si no, cmd.exe lo interpreta mal) y que apunta a un script y unos argumentos que existen."""
+
+    def test_launcher_is_consistent(self):
+        raw = (ROOT / "emular-windows.bat").read_bytes()
+        self.assertTrue(raw.count(b"\r\n") > 5 and b"\n" not in raw.replace(b"\r\n", b""), "las lineas deben acabar en CRLF")
+        texto = raw.decode("utf-8")
+        self.assertIn("tools\\emulate.py", texto)
+        self.assertTrue((ROOT / "tools" / "emulate.py").exists())
+        self.assertIn("--open", texto)
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "emulate.py"), "--help"], capture_output=True, text=True, timeout=20)
+        self.assertIn("--open", r.stdout)                      # el argumento que usa el .bat existe de verdad
+        self.assertNotIn("/dev/null", texto)                   # en cmd.exe «nul» es el dispositivo nulo
+
 class EmulatorConsolaTest(unittest.TestCase):
     """En Windows la consola puede ser cp1252/cp850 (o una redireccion): un emoji de la ayuda del emulador lo hacia caer al arrancar."""
 

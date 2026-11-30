@@ -6,6 +6,10 @@
 
 
 
+## Windows: lanzador de doble clic
+
+- Nuevo `emular-windows.bat`: abre el emulador y el navegador (usa `py` o `python`, fuerza UTF-8 y avisa si falta Python). Terminado en CRLF con un `.gitattributes` para que Git no lo estropee. Un test comprueba que es coherente; **no se ha podido ejecutar en un Windows real**
+
 ## Doctor: detecta la pantalla táctil
 
 - `pcpi-doctor` tiene una sección «Pantalla tactil»: busca en `/proc/bus/input/devices` un dispositivo que el núcleo marque como pantalla directa (`PROP=2`) o con nombre de táctil, y avisa de revisar el cable USB si no hay ninguno. Probado con listas de dispositivos de ejemplo; **sin probar con una pantalla real**
