@@ -55,6 +55,21 @@ class ListTest(unittest.TestCase):
         self.assertIsNotNone(assets.resolve("loading/images/a.JPG"))
         self.assertIsNotNone(assets.resolve("loading/images/con%20espacio%20%C3%B1.webp"))
 
+    def test_windows_separators_cannot_hide_a_hidden_folder(self):
+        """En Windows «\\» separa carpetas: `start\\.h264\\x.mp4` se saltaba la regla de «nada de ocultos» (que parte por «/»)."""
+        from unittest import mock
+        (A / "start/.h264").mkdir(parents=True, exist_ok=True)
+        (A / "start/.h264/oculto.mp4").write_bytes(b"x")
+        (A / "start\\.h264\\oculto.mp4").write_bytes(b"x")                 # en Linux eso es UN archivo con barras en el nombre: asi se ve si la regla actua
+        class OsWindows:                                                  # solo el modulo `os` de assets finge ser Windows (pathlib sigue con el real)
+            name = "nt"
+            def __getattr__(self, k):
+                return getattr(os, k)
+        with mock.patch.object(assets, "os", OsWindows()):
+            for bad in ("start\\.h264\\oculto.mp4", "C:\\Windows\\win.ini", "loading/images/a.JPG:flujo", "loading\\images\\a.JPG"):
+                self.assertIsNone(assets.resolve(bad), bad)
+            self.assertIsNotNone(assets.resolve("loading/images/a.JPG"))        # lo normal sigue sirviendose
+
     def test_symlink_escape_blocked(self):
         link = A / "loading/images/enlace.png"
         link.symlink_to(tmp / "secreto.png")

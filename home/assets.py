@@ -64,6 +64,8 @@ def resolve(rel, base=None):
     rel = unquote(rel).lstrip("/")
     if not rel or "\x00" in rel or any(p.startswith(".") or p == ".." for p in rel.split("/")):
         return None
+    if os.name == "nt" and ("\\" in rel or ":" in rel):          # en Windows «\» separa carpetas y «:» abre unidades o flujos: se salta la comprobacion de ocultos
+        return None
     f = (base / rel).resolve()
     try:
         f.relative_to(base)

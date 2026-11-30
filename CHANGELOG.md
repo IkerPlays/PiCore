@@ -6,6 +6,10 @@
 
 
 
+## Windows: `\` y `:` no pueden saltarse la regla de archivos ocultos
+
+- El servidor de `extra-assets` parte la ruta por `/` para rechazar carpetas ocultas; en Windows `\` también separa carpetas y `:` abre unidades, así que `start\.h264\x.mp4` se la saltaba (seguía dentro de `extra-assets`, pero no debía servirse). Ahora en Windows se rechazan ambos. Test que simula Windows (comprobado: falla sin el arreglo)
+
 ## Windows: rutas con espacios y cámara del emulador
 
 - El emulador pasaba la ruta de su `nmcli` de mentira a `shlex.split` sin proteger: una ruta de Windows (`C:\Users\Iker Perez\...`) perdía las barras y los espacios y el panel de Wi-Fi del emulador no habría funcionado. Ahora va protegida (con test)
