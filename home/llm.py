@@ -42,7 +42,7 @@ def sysinfo():
     out = {}
     try:
         mem = {}
-        for line in open("/proc/meminfo"):
+        for line in open("/proc/meminfo", encoding="utf-8"):
             k, _, v = line.partition(":")
             mem[k] = int(v.split()[0])
         tot, avail = mem["MemTotal"] / 1048576, mem["MemAvailable"] / 1048576

@@ -91,7 +91,7 @@ def main(argv):
                 f.unlink(missing_ok=True)
                 say("Ventana de inicio de sesion cerrada.")
             else:
-                f.write_text(netmgr.DEFAULT_PORTAL_URL + "\n")
+                f.write_text(netmgr.DEFAULT_PORTAL_URL + "\n", encoding="utf-8")
                 say("Abriendo la ventana de inicio de sesion de la wifi... (se cierra sola cuando haya internet)")
             return 0
     except netmgr.NMError as e:

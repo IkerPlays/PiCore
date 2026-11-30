@@ -98,7 +98,18 @@ class FakePiHole(BaseHTTPRequestHandler):
         self._json({"error": "no"}, 404)
 
 
+def _consola_tolerante():
+    """En Windows la consola o una redireccion puede usar cp1252/cp850: un emoji de la ayuda hacia caer el emulador al arrancar.
+    Con errors=replace lo que no cabe sale como «?» y todo sigue funcionando."""
+    for flujo in (sys.stdout, sys.stderr):
+        try:
+            flujo.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main():
+    _consola_tolerante()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--host", default="127.0.0.1")
@@ -160,7 +171,7 @@ def main():
             "[server]\nhost = %s\nport = %d\n[pihole]\nurl = http://127.0.0.1:%d\npassword = emu\n"
             "[weather]\nlat = 28.1\nlon = -15.4\napi_url = http://127.0.0.1:%d/v1/forecast\n"
             "[camera]\ncommand = %s\n[boot]\nintro_chances = %s\nintro4_url = %s\n[calendar]\nics = %s\n"
-            % (a.host, a.port, fport, fport, cam, boot_cfg["chances"], boot_cfg["intro4_url"], tmp / "agenda.ics"))
+            % (a.host, a.port, fport, fport, cam, boot_cfg["chances"], boot_cfg["intro4_url"], tmp / "agenda.ics"), encoding="utf-8")
 
     # Calendario de ejemplo (eventos de hoy, mañana y dentro de unos dias, relativos a la hora actual)
     import datetime as _dt
@@ -171,21 +182,21 @@ def main():
         "BEGIN:VEVENT\nDTSTART:%s\nDTEND:%s\nSUMMARY:Dentista\nLOCATION:Calle Mayor 1\nEND:VEVENT\n"
         "BEGIN:VEVENT\nDTSTART;VALUE=DATE:%s\nSUMMARY:Cumple de Ana\nEND:VEVENT\n"
         "BEGIN:VEVENT\nDTSTART:%s\nRRULE:FREQ=WEEKLY\nSUMMARY:Gimnasio\nEND:VEVENT\nEND:VCALENDAR\n"
-        % (_f(_n + _dt.timedelta(hours=3)), _f(_n + _dt.timedelta(hours=4)), (_n + _dt.timedelta(days=1)).strftime("%Y%m%d"), _f(_n + _dt.timedelta(days=3))))
+        % (_f(_n + _dt.timedelta(hours=3)), _f(_n + _dt.timedelta(hours=4)), (_n + _dt.timedelta(days=1)).strftime("%Y%m%d"), _f(_n + _dt.timedelta(days=3))), encoding="utf-8")
 
     cam = ""
     if shutil.which("ffmpeg"):
         cam = ("ffmpeg -loglevel error -re -f lavfi -i testsrc2=size=640x480:rate=15 "
                "-c:v mjpeg -q:v 7 -f mpjpeg -boundary_tag frame -")
     write_conf()
-    (tmp / "mode").write_text(a.mode + "\n")
+    (tmp / "mode").write_text(a.mode + "\n", encoding="utf-8")
     os.environ.update(PCPI_CONF=str(tmp / "pcpi.conf"), PCPI_MODE_FILE=str(tmp / "mode"),
                       PCPI_NOWPLAYING=str(tmp / "np.json"), PCPI_VOICE_STATE=str(tmp / "voice.json"), PCPI_NOTES_DIR=str(tmp / "notes"), PCPI_BOOKMARKS=str(tmp / "bookmarks.json"), PCPI_MUSIC_DIR=str(tmp / "music"), PCPI_DEV_FLAGS=str(tmp / "dev.json"), PCPI_MUSIC_EMBED=str(tmp / "musix_embed.json"), PCPI_MUSIC_HISTORY=str(tmp / "musix_history.json"),
                       PCPI_RUN_DIR=str(tmp / "run"), PCPI_DISPLAY_STATE=str(tmp / "display.json"), PCPI_POWER_SUPPLY=str(tmp / "power"), PCPI_TIMERS=str(tmp / "timers.json"), PCPI_MOUNTS=str(tmp / "mounts"), PCPI_BACKUP_DIR=str(tmp / "backups"), PCPI_BACKLIGHT=str(tmp / "backlight"), PCPI_NETS=str(tmp / "nets.json"), PCPI_FAKE_NM=str(tmp / "nm.json"),
                       PCPI_NMCLI="%s %s" % (sys.executable, ROOT / "tools" / "fake_nmcli.py"),
                       PCPI_ASSETS=str(assets), PCPI_INTRO_STATE=str(tmp / "intro.json"), PCPI_BOOT_ID_FILE=str(tmp / "boot_id"))
     boot_n = [1]
-    (tmp / "boot_id").write_text("emulador-1")
+    (tmp / "boot_id").write_text("emulador-1", encoding="utf-8")
     sys.path[:0] = [str(ROOT / "home"), str(ROOT / "voice")]
     import assistant
     import intents
@@ -193,7 +204,7 @@ def main():
     import server
 
     def nowplaying(state, title="", artist=""):
-        (tmp / "np.json").write_text(json.dumps({"state": state, "title": title, "artist": artist}))
+        (tmp / "np.json").write_text(json.dumps({"state": state, "title": title, "artist": artist}), encoding="utf-8")
 
     nowplaying("playing", "Bohemian Rhapsody", "Queen")
     import wave
@@ -226,7 +237,7 @@ def main():
     def page_bytes(name):
         if name == "loading.html" and not a.same_boot:
             boot_n[0] += 1
-            (tmp / "boot_id").write_text("emulador-%d" % boot_n[0])
+            (tmp / "boot_id").write_text("emulador-%d" % boot_n[0], encoding="utf-8")
         return _page_bytes(name)
     server.page_bytes = page_bytes
     # Buscar ciudad: sin internet en el emulador, una lista de ejemplo
@@ -247,7 +258,7 @@ def main():
 
     def _write_audio():
         (tmp / "run").mkdir(exist_ok=True)
-        (tmp / "run" / "audio.json").write_text(json.dumps(_audio))
+        (tmp / "run" / "audio.json").write_text(json.dumps(_audio), encoding="utf-8")
 
     def audio_request(act, value=None):
         if act == "volume":
@@ -343,7 +354,7 @@ def main():
                 continue
             if line == "/boot":
                 boot_n[0] += 1
-                (tmp / "boot_id").write_text("emulador-%d" % boot_n[0])
+                (tmp / "boot_id").write_text("emulador-%d" % boot_n[0], encoding="utf-8")
                 print("  ⏻ nuevo encendido (nº %d). Abre: %s" % (boot_n[0], boot_url))
                 continue
             if line.startswith("/intro4"):
@@ -373,9 +384,9 @@ def main():
                     shutil.rmtree(tmp / "power", ignore_errors=True)
                 else:
                     bat.mkdir(parents=True, exist_ok=True)
-                    (bat / "type").write_text("Battery")
-                    (bat / "capacity").write_text(str(int(parts[1])) if len(parts) > 1 and parts[1].isdigit() else "15")
-                    (bat / "status").write_text("Charging" if "carga" in line or "charging" in line else "Discharging")
+                    (bat / "type").write_text("Battery", encoding="utf-8")
+                    (bat / "capacity").write_text(str(int(parts[1])) if len(parts) > 1 and parts[1].isdigit() else "15", encoding="utf-8")
+                    (bat / "status").write_text("Charging" if "carga" in line or "charging" in line else "Discharging", encoding="utf-8")
                 server._cache.pop("battery", None)
                 continue
             if line.startswith("/portal"):

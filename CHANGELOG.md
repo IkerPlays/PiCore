@@ -6,6 +6,12 @@
 
 
 
+## Windows: el emulador ya no se cae por la codificación
+
+- En Windows la consola o una redirección puede usar cp1252/cp850: la ayuda del emulador lleva un emoji y **el emulador se caía al arrancar** con la terminal. Ahora la salida tolera lo que no cabe (sale «?») y hay un test que lo comprueba (falla sin el arreglo)
+- Todas las lecturas y escrituras de texto del servidor, la voz, las herramientas y `pcpi-update`/`pcpi-wifi` indican `encoding="utf-8"`: antes dependían de la codificación del sistema, que en Windows no es UTF-8 y estropea las tildes
+- Revisado forzando una codificación tipo Windows (ISO-8859-15) en la suite entera: los fallos que quedan son de las pruebas (que escriben sus propios ficheros) y de textos de herramientas de la Pi que no se usan en Windows. **Sin probar en un Windows real**
+
 ## Bluetooth: «Olvidar» pide confirmación
 
 - Con los botones más grandes, un toque sin querer podía borrar un emparejamiento. Ahora la primera pulsación cambia el botón a «¿Seguro?» (3 s) y solo la segunda olvida el aparato. Probado en el navegador (un toque no borra, dos sí)

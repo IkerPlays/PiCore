@@ -31,7 +31,7 @@ def state_file():
 
 def boot_id():
     try:
-        return Path(os.environ.get("PCPI_BOOT_ID_FILE", "/proc/sys/kernel/random/boot_id")).read_text().strip() or None
+        return Path(os.environ.get("PCPI_BOOT_ID_FILE", "/proc/sys/kernel/random/boot_id")).read_text(encoding="utf-8").strip() or None
     except OSError:
         return None
 
@@ -100,7 +100,7 @@ def pick(slots, chances, misses, pity, rnd=random.random, pity_slots=DEFAULT_PIT
 
 def _load():
     try:
-        d = json.loads(state_file().read_text())
+        d = json.loads(state_file().read_text(encoding="utf-8"))
         return {"boot_id": d.get("boot_id"), "chosen": d.get("chosen"),
                 "misses": {int(k): int(v) for k, v in (d.get("misses") or {}).items()}}
     except (OSError, ValueError, AttributeError, TypeError):
@@ -113,7 +113,7 @@ def _save(st):
         f.parent.mkdir(parents=True, exist_ok=True)
         tmp = f.with_suffix(".tmp")
         tmp.write_text(json.dumps({"boot_id": st["boot_id"], "chosen": st["chosen"],
-                                   "misses": {str(k): v for k, v in st["misses"].items()}}))
+                                   "misses": {str(k): v for k, v in st["misses"].items()}}), encoding="utf-8")
         os.replace(tmp, f)
     except OSError:
         pass

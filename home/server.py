@@ -91,7 +91,7 @@ def read_conf():
 
 def get_mode():
     try:
-        m = mode_file().read_text().strip()
+        m = mode_file().read_text(encoding="utf-8").strip()
     except OSError:
         return "desktop"
     return m if m in MODES else "desktop"
@@ -108,7 +108,7 @@ def set_mode(mode):
         raise ValueError("el modo Dev esta desactivado ([dev] enabled = false)")
     f = mode_file()
     tmp = f.with_name(f.name + ".tmp")
-    tmp.write_text(mode + "\n")
+    tmp.write_text(mode + "\n", encoding="utf-8")
     os.replace(tmp, f)
 
 
@@ -129,7 +129,7 @@ def list_notes():
     out = []
     for f in notes_dir().glob("*.json"):
         try:
-            d = json.loads(f.read_text())
+            d = json.loads(f.read_text(encoding="utf-8"))
             out.append({"id": f.stem, "title": _note_title(d["text"]), "updated": d["updated"], "tags": notes_tools.tags_of(d["text"]), "pinned": d.get("pinned") is True})
         except (OSError, ValueError, KeyError):
             continue
@@ -140,7 +140,7 @@ def read_note(nid):
     if not NOTE_ID.match(nid):
         raise KeyError(nid)
     try:
-        d = json.loads((notes_dir() / (nid + ".json")).read_text())
+        d = json.loads((notes_dir() / (nid + ".json")).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         raise KeyError(nid)
     return {"id": nid, "text": d["text"], "updated": d["updated"], "pinned": d.get("pinned") is True}
@@ -157,12 +157,12 @@ def save_note(nid, text, pinned=None):
     f = notes_dir() / (nid + ".json")
     if pinned is None:
         try:
-            pinned = json.loads(f.read_text()).get("pinned") is True
+            pinned = json.loads(f.read_text(encoding="utf-8")).get("pinned") is True
         except (OSError, ValueError, AttributeError):
             pinned = False
     tmp = f.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as fh:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(json.dumps({"text": text, "updated": time.time(), "pinned": bool(pinned)}))
         fh.flush()
         os.fsync(fh.fileno())                                       # a disco antes de renombrar: un corte de luz no deja la nota vacia
@@ -365,7 +365,7 @@ def rain_alert(hourly, limit=60, within=3):
 
 def nowplaying():
     try:
-        return json.loads(nowplaying_file().read_text())
+        return json.loads(nowplaying_file().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"state": "stopped"}
 
@@ -375,7 +375,7 @@ VOICE_STALE_S = 90   # el asistente actualiza su estado cada ~20 s aunque no pas
 
 def voice_state():
     try:
-        d = json.loads(Path(os.environ.get("PCPI_VOICE_STATE", str(run_dir() / "voice.json"))).read_text())
+        d = json.loads(Path(os.environ.get("PCPI_VOICE_STATE", str(run_dir() / "voice.json"))).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"state": "off"}
     if not isinstance(d, dict) or time.time() - float(d.get("ts", 0) or 0) > VOICE_STALE_S:
@@ -400,7 +400,7 @@ def motion_file():
 def motion_enabled(cp):
     """El interruptor de la pantalla (guardado en motion.json) manda; si no se ha tocado, vale [motion] enabled."""
     try:
-        return bool(json.loads(motion_file().read_text())["enabled"])
+        return bool(json.loads(motion_file().read_text(encoding="utf-8"))["enabled"])
     except (OSError, ValueError, KeyError, TypeError):
         return cp.getboolean("motion", "enabled", fallback=False)
 
@@ -409,7 +409,7 @@ def set_motion_enabled(on):
     f = motion_file()
     f.parent.mkdir(parents=True, exist_ok=True)
     tmp = f.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"enabled": bool(on)}))
+    tmp.write_text(json.dumps({"enabled": bool(on)}), encoding="utf-8")
     os.replace(tmp, f)
 
 
@@ -512,14 +512,14 @@ def camera_status(cp):
 
 def cpu_temp():
     try:
-        return round(int(Path("/sys/class/thermal/thermal_zone0/temp").read_text()) / 1000, 1)
+        return round(int(Path("/sys/class/thermal/thermal_zone0/temp").read_text(encoding="utf-8")) / 1000, 1)
     except (OSError, ValueError):
         return None
 
 
 def uptime_s():
     try:
-        return int(float(Path("/proc/uptime").read_text().split()[0]))
+        return int(float(Path("/proc/uptime").read_text(encoding="utf-8").split()[0]))
     except (OSError, ValueError, IndexError):
         return None
 
@@ -671,7 +671,7 @@ def mark_alive():
         d = run_dir()
         d.mkdir(parents=True, exist_ok=True)
         tmp = d / "alive.tmp"
-        tmp.write_text(str(now))
+        tmp.write_text(str(now), encoding="utf-8")
         os.replace(tmp, d / "alive")
     except OSError:
         pass
@@ -683,7 +683,7 @@ def mark_loaded(mode):
         raise ValueError("modo invalido")
     d = run_dir()
     d.mkdir(parents=True, exist_ok=True)
-    (d / "loaded").write_text(mode)
+    (d / "loaded").write_text(mode, encoding="utf-8")
 
 
 _downloaders = {}
@@ -1307,7 +1307,7 @@ def music_post(body):
         f = nowplaying_file()
         f.parent.mkdir(parents=True, exist_ok=True)
         tmp = f.with_suffix(".tmp")
-        tmp.write_text(json.dumps(d))
+        tmp.write_text(json.dumps(d), encoding="utf-8")
         os.replace(tmp, f)
         return {"ok": True}
     if act == "embed":
@@ -1431,7 +1431,7 @@ def _dev_list(lista):
 def audio_devices():
     """Salidas y entradas de audio (con las Bluetooth marcadas) que deja pcpi-session en /run/pcpi/audio-devices.json."""
     try:
-        d = json.loads((run_dir() / "audio-devices.json").read_text())
+        d = json.loads((run_dir() / "audio-devices.json").read_text(encoding="utf-8"))
         if isinstance(d, dict) and d.get("available") is True:
             return {"available": True, "outputs": _dev_list(d.get("outputs")), "inputs": _dev_list(d.get("inputs"))}
     except (OSError, ValueError, TypeError):
@@ -1446,7 +1446,7 @@ def bt_info():
     """Estado del Bluetooth que deja pcpi-session en /run/pcpi/bt.json: {available, powered, busy, message, devices: [...]}."""
     vacio = {"available": False, "powered": False, "busy": False, "message": "", "devices": []}
     try:
-        d = json.loads((run_dir() / "bt.json").read_text())
+        d = json.loads((run_dir() / "bt.json").read_text(encoding="utf-8"))
         if not isinstance(d, dict) or d.get("available") is not True:
             return vacio
         devs = []
@@ -1477,7 +1477,7 @@ def bt_request(act, mac=None):
     d = run_dir()
     d.mkdir(parents=True, exist_ok=True)
     tmp = d / "bt.req.tmp"
-    tmp.write_text(line + "\n")
+    tmp.write_text(line + "\n", encoding="utf-8")
     os.replace(tmp, d / "bt")
     return {"ok": True}
 
@@ -1488,7 +1488,7 @@ MIC_LEVELS = ("silencio", "bajo", "bien", "saturado", "error")
 def mic_info():
     """Resultado de la ultima prueba de microfono que deja pcpi-session en /run/pcpi/mic.json (saneado: lo escribe otro proceso)."""
     try:
-        d = json.loads((run_dir() / "mic.json").read_text())
+        d = json.loads((run_dir() / "mic.json").read_text(encoding="utf-8"))
         if not isinstance(d, dict):
             return None
         state = d.get("state")
@@ -1506,7 +1506,7 @@ def mic_info():
 def audio_info():
     """Estado del sonido que deja pcpi-session en /run/pcpi/audio.json. Sin el (emulador, sin sesion grafica) -> no disponible."""
     try:
-        d = json.loads((run_dir() / "audio.json").read_text())
+        d = json.loads((run_dir() / "audio.json").read_text(encoding="utf-8"))
         if isinstance(d, dict) and d.get("available") is True:
             return {"available": True, "volume": max(0, min(100, int(d.get("volume", 0)))), "muted": bool(d.get("muted")), "mic": mic_info(), **{k: v for k, v in audio_devices().items() if k != "available"}}
     except (OSError, ValueError, TypeError):
@@ -1537,7 +1537,7 @@ def audio_request(act, value=None):
     d = run_dir()
     d.mkdir(parents=True, exist_ok=True)
     tmp = d / "audio.req.tmp"
-    tmp.write_text(line + "\n")
+    tmp.write_text(line + "\n", encoding="utf-8")
     os.replace(tmp, d / "audio")
     return {"ok": True}
 

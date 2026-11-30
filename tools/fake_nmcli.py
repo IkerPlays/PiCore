@@ -23,13 +23,13 @@ INITIAL = {
 
 def load():
     try:
-        return json.loads(STATE.read_text())
+        return json.loads(STATE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return json.loads(json.dumps(INITIAL))
 
 
 def save(st):
-    STATE.write_text(json.dumps(st))
+    STATE.write_text(json.dumps(st), encoding="utf-8")
 
 
 def esc(v):

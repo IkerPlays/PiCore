@@ -42,7 +42,7 @@ class TimerStore:
     # ---- persistencia
     def _load(self):
         try:
-            d = json.loads(self.path.read_text())
+            d = json.loads(self.path.read_text(encoding="utf-8"))
             return [t for t in d if isinstance(t, dict) and {"id", "kind", "due"} <= set(t)][:MAX_TIMERS]
         except (OSError, ValueError, TypeError):
             return []
@@ -51,7 +51,7 @@ class TimerStore:
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_suffix(".tmp")
-            with open(tmp, "w") as fh:
+            with open(tmp, "w", encoding="utf-8") as fh:
                 fh.write(json.dumps(self.items))
                 fh.flush()
                 os.fsync(fh.fileno())                               # a disco antes de renombrar: sobrevive a un corte de luz

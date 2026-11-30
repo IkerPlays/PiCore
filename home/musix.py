@@ -183,7 +183,7 @@ def history_file():
 def load_history(path=None):
     """Ultimos enlaces de YT Music: [{url, title}]. Se revalidan al leer (un fichero manipulado no cuela nada)."""
     try:
-        raw = json.loads(Path(path or history_file()).read_text())
+        raw = json.loads(Path(path or history_file()).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
     out = []
@@ -204,7 +204,7 @@ def add_history(url, title="", path=None):
     tmp = f.with_suffix(".tmp")
     f.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as fh:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(json.dumps(items))
     os.replace(tmp, f)
     return items
@@ -216,7 +216,7 @@ def embed_file():
 
 def load_embed(path=None):
     try:
-        return embed_url(json.loads(Path(path or embed_file()).read_text())["link"])
+        return embed_url(json.loads(Path(path or embed_file()).read_text(encoding="utf-8"))["link"])
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
 
@@ -234,7 +234,7 @@ def save_embed(link, path=None):
     tmp = f.with_suffix(".tmp")
     f.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as fh:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(json.dumps({"link": url}))
     os.replace(tmp, f)
     return url
@@ -311,6 +311,6 @@ def request_web(target, vid=None, downloader=None, run=None):
     d = Path(run or run_dir())
     d.mkdir(parents=True, exist_ok=True)
     tmp = d / "web.tmp"
-    tmp.write_text(url + "\n")
+    tmp.write_text(url + "\n", encoding="utf-8")
     os.replace(tmp, d / "web")
     return {"ok": True, "url": url, "at": time.time()}

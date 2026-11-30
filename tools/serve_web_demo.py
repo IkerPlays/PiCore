@@ -21,7 +21,7 @@ def make_handler(directory):
     headers = {}
     hf = Path(directory) / "_headers"
     if hf.exists():
-        for line in hf.read_text().splitlines():            # solo el bloque /*
+        for line in hf.read_text(encoding="utf-8").splitlines():            # solo el bloque /*
             if line.startswith("  ") and ":" in line and not headers.get("_end"):
                 k, _, v = line.strip().partition(":")
                 headers[k.strip()] = v.strip()

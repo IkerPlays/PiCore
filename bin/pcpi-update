@@ -26,7 +26,7 @@ def read_install():
     f = ROOT / "etc/pcpi/install"
     src, opts = None, []
     try:
-        for line in f.read_text().splitlines():
+        for line in f.read_text(encoding="utf-8").splitlines():
             k, _, v = line.partition("=")
             if k == "src":
                 src = v.strip()

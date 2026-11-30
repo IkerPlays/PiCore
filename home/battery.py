@@ -18,7 +18,7 @@ def supply_dir():
 
 def _read(p):
     try:
-        return Path(p).read_text().strip()
+        return Path(p).read_text(encoding="utf-8").strip()
     except OSError:
         return None
 

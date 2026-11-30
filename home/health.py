@@ -28,7 +28,7 @@ def throttled(run=subprocess.run):
 
 def mem_available_mb(path="/proc/meminfo"):
     try:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             for line in f:
                 if line.startswith("MemAvailable:"):
                     return int(line.split()[1]) // 1024
@@ -66,7 +66,7 @@ def update_state(path=None):
     """Resultado de la ultima comprobacion de `pcpi-update --check` (la hace pcpi-session): {available, behind, checked}."""
     path = path or os.path.join(run_dir(), "update")
     try:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             text = f.read()
         ts = os.path.getmtime(path)
     except OSError:
@@ -82,7 +82,7 @@ def update_run_state(run=None):
     """Estado de una actualizacion lanzada desde la pantalla: {state: idle|running|ok|failed, tail: [ultimas lineas]}."""
     d = run or run_dir()
     try:
-        with open(os.path.join(d, "update-run")) as f:
+        with open(os.path.join(d, "update-run"), encoding="utf-8") as f:
             state = f.readline().strip()
     except OSError:
         return {"state": "idle", "tail": []}
@@ -178,7 +178,7 @@ def request_power(action, run=None):
     d = run or run_dir()
     os.makedirs(d, exist_ok=True)
     tmp = os.path.join(d, "power.tmp")
-    with open(tmp, "w") as f:
+    with open(tmp, "w", encoding="utf-8") as f:
         f.write(action + "\n")
     os.replace(tmp, os.path.join(d, "power"))
     return {"ok": True, "action": action, "at": time.time()}

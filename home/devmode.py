@@ -50,7 +50,7 @@ def flags_file():
 def get_flags(path=None):
     """{id: bool} de todos los experimentos conocidos (lo desconocido en el fichero se ignora)."""
     try:
-        raw = json.loads(Path(path or flags_file()).read_text())
+        raw = json.loads(Path(path or flags_file()).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         raw = {}
     raw = raw if isinstance(raw, dict) else {}
@@ -68,7 +68,7 @@ def set_flag(name, on, path=None):
     f.parent.mkdir(parents=True, exist_ok=True)
     tmp = f.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as fh:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(json.dumps(flags))
     os.replace(tmp, f)
     return flags
@@ -106,7 +106,7 @@ def submit(cmd, d=None):
         raise DevError("Ya hay %d órdenes en marcha: espera a que acaben" % MAX_PENDING)
     cid = uuid.uuid4().hex[:16]
     tmp = d / ("tmp-" + cid)
-    tmp.write_text(cmd)
+    tmp.write_text(cmd, encoding="utf-8")
     os.replace(tmp, d / ("in-" + cid))
     return cid
 
@@ -128,7 +128,7 @@ def result(cid, d=None):
         pass
     code = None
     try:
-        code = int((d / ("code-" + cid)).read_text().strip())
+        code = int((d / ("code-" + cid)).read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
         pass
     queued = (d / ("in-" + cid)).exists()
@@ -141,6 +141,6 @@ def request_terminal(d=None):
     d = Path(d) if d else dev_dir(create=True)
     d.mkdir(parents=True, exist_ok=True)
     tmp = d / "term.tmp"
-    tmp.write_text("1\n")
+    tmp.write_text("1\n", encoding="utf-8")
     os.replace(tmp, d / "term")
     return {"ok": True}

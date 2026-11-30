@@ -52,7 +52,7 @@ def auto_level(minute, night_from, night_to, night_level, ramp):
 
 def load():
     try:
-        d = json.loads(state_file().read_text())
+        d = json.loads(state_file().read_text(encoding="utf-8"))
         return {"level": clamp(d.get("level", 100)), "auto": bool(d.get("auto", True))}
     except (OSError, ValueError, AttributeError, TypeError):
         return {"level": 100, "auto": True}
@@ -68,7 +68,7 @@ def save(level=None, auto=None):
     try:
         f.parent.mkdir(parents=True, exist_ok=True)
         tmp = f.with_suffix(".tmp")
-        tmp.write_text(json.dumps(st))
+        tmp.write_text(json.dumps(st), encoding="utf-8")
         os.replace(tmp, f)
     except OSError:
         pass
@@ -106,8 +106,8 @@ def apply_hardware(level):
     if d is None:
         return False
     try:
-        mx = int((d / "max_brightness").read_text())
-        (d / "brightness").write_text(str(max(1, round(mx * clamp(level) / 100))))
+        mx = int((d / "max_brightness").read_text(encoding="utf-8"))
+        (d / "brightness").write_text(str(max(1, round(mx * clamp(level) / 100))), encoding="utf-8")
         return True
     except (OSError, ValueError):
         return False

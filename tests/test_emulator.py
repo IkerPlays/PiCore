@@ -51,6 +51,34 @@ class EmulatorTest(unittest.TestCase):
             p.wait(5)
 
 
+class EmulatorConsolaTest(unittest.TestCase):
+    """En Windows la consola puede ser cp1252/cp850 (o una redireccion): un emoji de la ayuda del emulador lo hacia caer al arrancar."""
+
+    def test_starts_with_a_console_that_cannot_print_emojis(self):
+        port = free_port()
+        env = {**{k: v for k, v in os.environ.items() if not k.startswith("PCPI_")}, "PYTHONIOENCODING": "ascii", "PYTHONUTF8": "0"}
+        p = subprocess.Popen([sys.executable, str(ROOT / "tools" / "emulate.py"), "--port", str(port)],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)       # con terminal (REPL): ahi imprime la ayuda
+        try:
+            ok = False
+            for _ in range(60):
+                try:
+                    urllib.request.urlopen("http://127.0.0.1:%d/api/mode" % port, timeout=1)
+                    ok = True
+                    break
+                except OSError:
+                    if p.poll() is not None:
+                        break
+                    time.sleep(0.2)
+            self.assertTrue(ok, "el emulador no arranco con una consola ASCII: %s" % (p.stderr.read(2000).decode("utf-8", "replace") if p.poll() is not None else ""))
+        finally:
+            p.terminate()
+            p.wait(5)
+            p.stdin.close()
+            p.stdout.close()
+            p.stderr.close()
+
+
 class EmulatorIntrosTest(unittest.TestCase):
     """En el emulador se ven los intros: descarga simulada del intro 4, /boot, /intro N, /battery y /portal."""
 

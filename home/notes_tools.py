@@ -46,7 +46,7 @@ def bookmarks_file():
 
 def load_bookmarks(path=None):
     try:
-        d = json.loads(Path(path or bookmarks_file()).read_text())
+        d = json.loads(Path(path or bookmarks_file()).read_text(encoding="utf-8"))
         return [b for b in d if isinstance(b, dict) and isinstance(b.get("url"), str) and isinstance(b.get("title"), str)][:MAX_BOOKMARKS]
     except (OSError, ValueError, TypeError):
         return []
@@ -91,7 +91,7 @@ def edit_bookmarks(body, path=None):
     f.parent.mkdir(parents=True, exist_ok=True)
     tmp = f.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as fh:
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(json.dumps(items))
     os.replace(tmp, f)
     return items
@@ -104,7 +104,7 @@ def urlsplit_host(url):
 
 def _read(f):
     try:
-        d = json.loads(f.read_text())
+        d = json.loads(f.read_text(encoding="utf-8"))
         return d["text"], d["updated"]
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -112,7 +112,7 @@ def _read(f):
 
 def _is_pinned(f):
     try:
-        return json.loads(f.read_text()).get("pinned") is True
+        return json.loads(f.read_text(encoding="utf-8")).get("pinned") is True
     except (OSError, ValueError, AttributeError):
         return False
 
@@ -183,7 +183,7 @@ def usb_mountpoints(roots=("/media/", "/run/media/", "/mnt/")):
     """Puntos de montaje de unidades externas (donde Raspberry Pi OS monta los USB) en los que se puede escribir."""
     found = []
     try:
-        for line in mounts_file().read_text().splitlines():
+        for line in mounts_file().read_text(encoding="utf-8").splitlines():
             parts = line.split()
             if len(parts) < 2:
                 continue

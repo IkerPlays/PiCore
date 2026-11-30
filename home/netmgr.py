@@ -229,7 +229,7 @@ def nets_file():
 
 def load_nets():
     try:
-        d = json.loads(nets_file().read_text())
+        d = json.loads(nets_file().read_text(encoding="utf-8"))
         return {k: bool(v) for k, v in d.items()} if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -240,7 +240,7 @@ def save_nets(nets):
     try:
         f.parent.mkdir(parents=True, exist_ok=True)
         tmp = f.with_suffix(".tmp")
-        tmp.write_text(json.dumps(nets))
+        tmp.write_text(json.dumps(nets), encoding="utf-8")
         os.replace(tmp, f)
     except OSError:
         pass
@@ -351,7 +351,7 @@ class NetWatch:
         url = safe_portal_url(url or self.portal_url) or DEFAULT_PORTAL_URL
         try:
             self.run_dir.mkdir(parents=True, exist_ok=True)
-            self._portal_file().write_text(url + "\n")
+            self._portal_file().write_text(url + "\n", encoding="utf-8")
         except OSError:
             pass
 

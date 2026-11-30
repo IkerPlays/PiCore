@@ -64,7 +64,7 @@ def load_conf():
 def write_state(**kw):
     try:
         tmp = STATE.with_name(STATE.name + ".tmp")
-        tmp.write_text(json.dumps(kw))
+        tmp.write_text(json.dumps(kw), encoding="utf-8")
         os.replace(tmp, STATE)
     except OSError:
         pass
