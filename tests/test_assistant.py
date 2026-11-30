@@ -254,6 +254,31 @@ class ExecuteApiIntentsTest(unittest.TestCase):
         self.assertTrue(out.endswith("…"))
         self.assertLessEqual(len(out), len("Tu última nota dice: ") + 301)
 
+    def secuencia(self, *estados):
+        """Un `sleep` falso que, en cada espera, deja en el estado del servidor el siguiente resultado de la prueba del micro."""
+        cola = list(estados)
+        def sleep(_s):
+            self.status["audio"] = {"mic": cola.pop(0) if cola else cola_final}
+        cola_final = estados[-1]
+        return sleep
+
+    def test_voice_mic_test_waits_for_the_new_result_and_reads_it(self):
+        self.status["audio"] = {"mic": {"state": "done", "level": "silencio", "message": "RESULTADO VIEJO"}}      # de una prueba anterior
+        s = self.secuencia({"state": "done", "message": "RESULTADO VIEJO"}, {"state": "recording"}, {"state": "done", "level": "bien", "message": "Se oye bien"})
+        self.assertEqual(assistant.voice_mic_test(self.cfg, sleep=s), "Se oye bien")
+        self.assertEqual(self.posts[-1], ("/api/audio", {"action": "mic_test"}, "1"))
+
+    def test_voice_mic_test_error_and_no_result(self):
+        s = self.secuencia({"state": "recording"}, {"state": "error", "message": "No pude grabar del micrófono «default»"})
+        self.assertIn("No pude grabar", assistant.voice_mic_test(self.cfg, sleep=s))
+        self.status["audio"] = {}
+        self.assertIn("No he recibido", assistant.voice_mic_test(self.cfg, sleep=lambda s: None, tries=3))
+
+    def test_voice_mic_test_without_server(self):
+        self.srv.shutdown(); self.srv.server_close()
+        self.assertEqual(assistant.voice_mic_test(self.cfg, sleep=lambda s: None), "No he podido probar el micrófono")
+        self.srv = type("X", (), {"shutdown": lambda self: None})()          # tearDown vuelve a llamar a shutdown
+
     def test_extend_timer_by_voice(self):
         self.assertEqual(assistant.execute(self.cfg, ("timer_extend", 300)), "Añadido 5 minutos al temporizador")
         self.assertEqual(self.posts[-1], ("/api/timers", {"action": "extend", "seconds": 300}, "1"))

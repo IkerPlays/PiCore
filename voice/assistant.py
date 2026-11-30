@@ -101,6 +101,28 @@ def set_volume(arg):
     return False
 
 
+def voice_mic_test(cfg, sleep=time.sleep, tries=14):
+    """«Prueba el micrófono»: pide a la sesión una grabación de 3 s (POST /api/audio mic_test) y espera su resultado en status.audio.mic.
+    Se acepta un resultado solo si antes se vio «recording» (así no se confunde con el de una prueba anterior) o si pasó un tiempo razonable."""
+    try:
+        api(cfg, "/api/audio", {"action": "mic_test"})
+    except (urllib.error.URLError, ValueError, OSError):
+        return "No he podido probar el micrófono"
+    seen = False
+    for i in range(tries):
+        sleep(1)
+        try:
+            with urllib.request.urlopen(cfg["api"] + "/api/status", timeout=5) as r:
+                mic = ((json.load(r).get("audio") or {}).get("mic")) or {}
+        except (urllib.error.URLError, ValueError, OSError):
+            continue
+        if mic.get("state") == "recording":
+            seen = True
+        elif mic.get("state") in ("done", "error") and (seen or i >= 5):
+            return mic.get("message") or "No he podido probar el micrófono"
+    return "No he recibido el resultado de la prueba del micrófono"
+
+
 def voice_bt(cfg, what):
     """Ordenes de voz de Bluetooth y de salida/entrada de audio. Todo pasa por la API local (/api/bt, /api/audio) que valida."""
     try:
@@ -109,6 +131,8 @@ def voice_bt(cfg, what):
     except (urllib.error.URLError, ValueError):
         return "No he podido consultar el audio"
     bt, au = st.get("bt") or {}, st.get("audio") or {}
+    if what == "mic_test":
+        return voice_mic_test(cfg)
     if what == "battery":
         return intents.say_bt_battery(bt.get("devices"))
     if what == "which_out":
@@ -595,6 +619,9 @@ def main():
     def run_intent(i):
         if i.name == "repeat":
             return last["t"] or "Todavía no he dicho nada"
+        if i.name == "bt" and i.arg[0] == "mic_test":          # primero avisa para que hables, luego graba (3 s) y cuenta el resultado
+            speak("Di algo durante tres segundos")
+            return voice_mic_test(cfg)
         return execute(cfg, i)
 
     def speak(text):

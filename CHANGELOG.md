@@ -6,6 +6,11 @@
 
 
 
+## Voz: «prueba el micrófono»
+
+- Dice «Di algo durante tres segundos», pide la grabación a la sesión y cuenta el resultado («Se oye bien», «bajo», «silencio»…). Solo acepta un resultado nuevo (no el de una prueba anterior). También en el simulador
+- Probado con un servidor simulado; **sin probar con un micrófono real**
+
 ## `pcpi-setup sonido`: elige la salida con prueba
 
 - Paso nuevo del asistente (y del `pcpi-setup` completo): lista las salidas de PipeWire, eliges, suenan los dos tonos y, si dices que no los has oído, **vuelve a la salida anterior**. Una opción no válida no cambia nada
