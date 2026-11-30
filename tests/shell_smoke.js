@@ -34,6 +34,7 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra }
   await s.keyboard.press('Escape');
   check('Esc cierra la ayuda', await s.evaluate(() => document.getElementById('keys').hidden));
   check('los botones de modo dicen cuál está activo (aria-pressed)', await s.evaluate(() => [...document.querySelectorAll('button[data-m]')].some(b => b.getAttribute('aria-pressed') === 'true')));
+  check('el simulador ofrece abrir Casa sin la carcasa (para probar el táctil)', await s.evaluate(() => { const a = document.getElementById('fullscr'); return !!a && a.getAttribute('href') === '/app?bare'; }).catch(() => false));
   const s2 = await ctx.newPage();
   await s2.goto(base + '/simulador?say=' + encodeURIComponent('cuánto es 12 por 5')); await s2.waitForTimeout(5000);
   check('?say= ejecuta la orden al abrir', /Son 60/.test(await s2.textContent('#reply')), await s2.textContent('#reply'));

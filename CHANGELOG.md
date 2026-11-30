@@ -6,6 +6,10 @@
 
 
 
+## Simulador: botón «Sin marco»
+
+- La barra del simulador web tiene un botón que abre Casa ocupando toda la ventana (`/app?bare`), pensado para probar el táctil con tu pantalla. Antes había que escribir la dirección a mano. Con prueba de navegador
+
 ## Tamaño de la interfaz (80–130 %)
 
 - Nueva preferencia en Casa → Sistema → Preferencias (`[ui] scale` en `pcpi.conf`). En una pantalla táctil de 7" el texto de 14 px sale diminuto; así se puede subir sin tocar código

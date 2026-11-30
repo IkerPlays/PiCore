@@ -85,7 +85,7 @@ Cuando te lleguen las piezas puedes comprobar que funcionan **sin la Pi**:
 
 1. **Pantalla:** cable HDMI normal (no el micro-HDMI) al portátil y, si es táctil, su cable USB a un puerto USB del portátil. En Windows pulsa `Win + P` y elige «Ampliar».
 2. **Táctil:** toca la pantalla; el cursor debería moverse. Si responde en la pantalla del portátil en vez de en la táctil, se corrige en Windows en *Configuración → Sistema → Pantalla táctil* (o «Calibrar la pantalla para entrada táctil»).
-3. **Interfaz de PiCore:** abre la demo web o el emulador en esa pantalla, a pantalla completa (`F11`). En la demo, **<https://picoreweb.netlify.app/app?bare>** abre Casa sin la carcasa del dispositivo, ocupando toda la pantalla (como la verá la Pi). Prueba los botones, el teclado en pantalla y los gestos.
+3. **Interfaz de PiCore:** abre la demo web o el emulador en esa pantalla, a pantalla completa (`F11`). En la demo, el botón **«Sin marco»** de la barra del simulador (o **<https://picoreweb.netlify.app/app?bare>**) abre Casa sin la carcasa del dispositivo, ocupando toda la pantalla (como la verá la Pi). Prueba los botones, el teclado en pantalla y los gestos.
 4. **Cámara y micro (si son USB):** enchúfalos al portátil; deben salir como cámara y micrófono sin instalar nada. Mira la imagen en la app *Cámara* de Windows y el micrófono en *Configuración → Sistema → Sonido → Entrada*.
 
 Esto **no** prueba el audio de la Pi, el brillo, el Bluetooth ni el autoarranque: eso solo se ve con la Pi real ([lista del primer día](PRIMER_DIA.md)).
