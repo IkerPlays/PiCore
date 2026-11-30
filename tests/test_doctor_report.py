@@ -24,6 +24,32 @@ class InformeDeDoctor(unittest.TestCase):
         self.assertNotIn("\x1b[", texto)                           # sin codigos de color
         self.assertIn("Revisalo antes de compartirlo", r.stdout)
 
+    def test_el_informe_lleva_datos_crudos_de_audio_y_bluetooth_con_las_direcciones_tapadas(self):
+        t = Path(tempfile.mkdtemp())
+        shims = t / "shims"
+        shims.mkdir()
+        for nombre, cuerpo in (("wpctl", "echo \"PipeWire 'pipewire-0' [1.0.5, iker@picore, cookie:1]\"; echo ' ├─ Sinks:'; echo ' │  *   49. Altavoz  [vol: 0.40]'"),
+                               ("bluetoothctl", 'case "$1" in devices) echo "Device AA:BB:CC:DD:EE:FF Auriculares";; show) echo "Controller 11:22:33:44:55:66 (public)";; esac')):
+            f = shims / nombre
+            f.write_text("#!/bin/sh\n" + cuerpo + "\n")
+            f.chmod(0o755)
+        devs = t / "devices"
+        devs.write_text('N: Name="ILITEK ILITEK-TP"\nB: PROP=2\n\n')
+        out = t / "informe.txt"
+        env = dict(os.environ, HOME=str(t), PCPI_CONF=str(t / "pcpi.conf"), PCPI_INPUT_DEVICES=str(devs), PCPI_PORT="1",
+                   PATH=str(shims) + os.pathsep + str(ROOT / "bin") + os.pathsep + os.environ["PATH"])
+        subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor"), "--report", str(out)], capture_output=True, text=True, env=env, timeout=90)
+        texto = out.read_text(encoding="utf-8")
+        self.assertIn("## Datos crudos de audio, Bluetooth", texto)
+        self.assertIn("### wpctl status", texto)
+        self.assertIn("Altavoz  [vol: 0.40]", texto)                 # lo que hace falta para arreglar el analisis de wpctl
+        self.assertIn("Device AA:BB:CC:XX:XX:XX Auriculares", texto)  # direccion a medias
+        self.assertNotIn("DD:EE:FF", texto)
+        self.assertNotIn("44:55:66", texto)
+        self.assertNotIn("iker@picore", texto)
+        self.assertIn("USUARIO@EQUIPO", texto)
+        self.assertIn("ILITEK ILITEK-TP", texto)
+
     def doctor_con_camara(self, ffmpeg_sale_con):
         t = Path(tempfile.mkdtemp())
         shims = t / "shims"

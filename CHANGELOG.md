@@ -6,6 +6,11 @@
 
 
 
+## `pcpi-doctor --report` con datos crudos del hardware
+
+- El informe incluye ahora la salida sin interpretar de `wpctl status`, `pcpi-sound devices`, `bluetoothctl show/devices`, `arecord -l`, `pcpi-bt status`, las cámaras y los nombres de los dispositivos de entrada. Así, si algo de audio o Bluetooth falla en la Pi real porque el formato de esas herramientas no es el que esperaba, se puede arreglar con datos reales
+- Las direcciones Bluetooth salen a medias (`AA:BB:CC:XX:XX:XX`) y el `usuario@equipo` tapado. Probado con herramientas simuladas
+
 ## Simulador: botón «Sin marco»
 
 - La barra del simulador web tiene un botón que abre Casa ocupando toda la ventana (`/app?bare`), pensado para probar el táctil con tu pantalla. Antes había que escribir la dirección a mano. Con prueba de navegador

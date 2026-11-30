@@ -54,7 +54,7 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 
 ## Cómo contarme un fallo (para que se pueda arreglar)
 
-Pega estas cuatro cosas:
+Lo más fácil: ejecuta **`pcpi-doctor --report`** y pega el archivo `~/picore-informe.txt`: lleva el diagnóstico, tu configuración sin contraseñas y la salida cruda de audio (`wpctl`), Bluetooth, cámara y táctil, con las direcciones Bluetooth a medias. Revísalo antes de compartirlo. Si prefieres hacerlo a mano, pega estas cuatro cosas:
 
 1. Lo que hiciste y lo que esperabas
 2. Lo que pasó de verdad (un pantallazo o la foto de la pantalla)

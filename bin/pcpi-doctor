@@ -14,6 +14,19 @@ if [ "${1:-}" = "--report" ]; then
     echo
     echo "## Configuracion (las contraseñas salen como ******)"
     pcpi-config show 2>/dev/null || echo "(no hay configuracion)"
+    echo
+    echo "## Datos crudos de audio, Bluetooth, camara y tactil (para depurar; las direcciones Bluetooth salen a medias y el usuario@equipo tapado)"
+    crudo() { echo "### $*"; if command -v "$1" >/dev/null 2>&1; then timeout 8 "$@" 2>&1 | head -${PCPI_REPORT_LINES:-70}; else echo "(no esta instalado: $1)"; fi; echo; }
+    {
+      crudo wpctl status
+      crudo pcpi-sound devices
+      crudo bluetoothctl show
+      crudo bluetoothctl devices
+      crudo arecord -l
+      crudo pcpi-bt status
+      echo "### camaras"; ls /dev/video* 2>&1 | head -10; echo
+      echo "### dispositivos de entrada (nombres y tipo)"; grep -E '^(N: Name|B: PROP)' "${PCPI_INPUT_DEVICES:-/proc/bus/input/devices}" 2>/dev/null | head -40; echo
+    } | sed -E 's/(([0-9A-Fa-f]{2}:){2}[0-9A-Fa-f]{2}):([0-9A-Fa-f]{2}:){2}[0-9A-Fa-f]{2}/\1:XX:XX:XX/g; s/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+/USUARIO@EQUIPO/g'
   } > "$out"
   echo "Informe guardado en $out. Revisalo antes de compartirlo: no debe llevar nada privado."
   exit 0
