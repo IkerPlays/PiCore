@@ -40,7 +40,7 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 |---|---|---|---|
 | 1 | Pantalla de Casa | Mirar y tocar | Reloj, tiempo y botones responden al tacto |
 | 2 | Brillo | Icono del sol → deslizante | Cambia el brillo de verdad (si no, `pcpi-doctor` lo dice) |
-| 3 | Sonido | Icono del sol → **Probar sonido** | Suenan dos tonos suaves por el altavoz o HDMI |
+| 3 | Sonido | Icono del sol → **Probar sonido**, o `pcpi-setup sonido` para elegir la salida | Suenan dos tonos suaves por el altavoz o HDMI |
 | 4 | Modos | `pcpi-mode iker`, `pcpi-mode home` | Sale la pantalla de carga y cambia el modo |
 | 5 | Wi-Fi | Icono de wifi | Se ve la red y hay internet |
 | 6 | Micrófono | `arecord -l` y luego `pcpi-sound mic-test` (habla o da palmadas durante 3 s) | Dice «Se oye bien». También puedes usar el botón **Probar micrófono** de Casa → Sistema → Audio y Bluetooth. Si dice silencio o bajo, mira el micrófono elegido ahí |

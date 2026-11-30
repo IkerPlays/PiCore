@@ -6,6 +6,11 @@
 
 
 
+## `pcpi-setup sonido`: elige la salida con prueba
+
+- Paso nuevo del asistente (y del `pcpi-setup` completo): lista las salidas de PipeWire, eliges, suenan los dos tonos y, si dices que no los has oído, **vuelve a la salida anterior**. Una opción no válida no cambia nada
+- Probado con `wpctl` y `aplay` simulados; **sin probar con altavoces reales**
+
 ## Windows: el emulador ya no se cae por la codificación
 
 - En Windows la consola o una redirección puede usar cp1252/cp850: la ayuda del emulador lleva un emoji y **el emulador se caía al arrancar** con la terminal. Ahora la salida tolera lo que no cabe (sale «?») y hay un test que lo comprueba (falla sin el arreglo)

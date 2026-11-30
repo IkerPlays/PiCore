@@ -123,6 +123,43 @@ class SetupWizardTest(unittest.TestCase):
         r = self.run_wizard("micro", "")
         self.assertIn("No veo ningún micrófono", r.stdout)
 
+    # ---- sonido
+    def con_pipewire(self):
+        shim(self.bin, "wpctl", 'echo "wpctl $@" >> %s\ncase "$1" in\n  status) cat <<\'EOS\'\nAudio\n ├─ Devices:\n │      48. Dev [alsa]\n │\n ├─ Sinks:\n'
+                                ' │  *   49. Altavoz de la Pi                    [vol: 0.40]\n │      58. Auriculares                         [vol: 0.50]\n │\n ├─ Sources:\n'
+                                ' │  *   50. Micro                               [vol: 1.00]\n │\n └─ Streams:\nEOS\n;;\n  inspect) echo \'    node.name = "alsa_output.x"\';;\n  get-volume) echo "Volume: 0.40";;\nesac\n' % self.log)
+
+    def test_sound_choose_second_output_and_hear_the_tones(self):
+        self.con_pipewire()
+        r = self.run_wizard("sonido", "2\ns\n")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("(la de ahora)", r.stdout)
+        self.assertIn("Salida de sonido lista", r.stdout)
+        calls = self.log.read_text()
+        self.assertIn("wpctl set-default 58", calls)
+        self.assertIn("aplay", calls)                                 # sono el tono de prueba
+
+    def test_sound_not_heard_goes_back_to_the_previous_output(self):
+        self.con_pipewire()
+        r = self.run_wizard("sonido", "2\nn\n")
+        calls = self.log.read_text().splitlines()
+        sets = [c for c in calls if c.startswith("wpctl set-default")]
+        self.assertEqual(sets, ["wpctl set-default 58", "wpctl set-default 49"])     # probo la 58 y, al no oirla, vuelve a la 49
+        self.assertIn("dejo la salida como estaba", r.stdout)
+
+    def test_sound_enter_keeps_the_current_one_and_bad_option_changes_nothing(self):
+        self.con_pipewire()
+        self.run_wizard("sonido", "\ns\n")
+        self.assertNotIn("set-default", self.log.read_text())
+        r = self.run_wizard("sonido", "9\n")
+        self.assertIn("Opción no válida", r.stdout)
+        self.assertNotIn("set-default", self.log.read_text())
+
+    def test_sound_without_pipewire_says_so(self):
+        r = self.run_wizard("sonido", "")
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("No veo salidas de sonido", r.stdout)
+
     # ---- pantalla
     def test_screen_detected_and_chip_saved(self):
         r = self.run_wizard("pantalla", "s\n2\n")

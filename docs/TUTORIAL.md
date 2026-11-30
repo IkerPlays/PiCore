@@ -500,14 +500,15 @@ En lugar de editar archivos, ejecuta este asistente. **Te pregunta y escribe la 
 pcpi-setup
 ```
 
-Hace cuatro cosas, y puedes repetir solo una cuando quieras: `pcpi-setup ciudad`, `pcpi-setup pihole`, `pcpi-setup micro`, `pcpi-setup pantalla`.
+Hace cinco cosas, y puedes repetir solo una cuando quieras: `pcpi-setup ciudad`, `pcpi-setup pihole`, `pcpi-setup micro`, `pcpi-setup sonido`, `pcpi-setup pantalla`.
 
 | Pregunta | Qué responder |
 |---|---|
 | **1. Ciudad** | El número de tu ciudad (por defecto, Las Palmas). Hay 9 ciudades de Canarias y 4 más; con `0` pones coordenadas a mano |
 | **2. Pi-hole** | La contraseña que creaste con `sudo pihole setpassword`. Te dice si Pi-hole la **acepta** |
 | **3. Micrófono** | El número de tu cámara/micro. Te graba 3 s, te los reproduce y te pregunta si te oyes: si dices que sí, lo guarda |
-| **4. Mini pantalla** | Solo si ya la conectaste ([Paso 8](#paso-10-mini-pantalla-de-estado-opcional)); detecta su dirección y pregunta el chip |
+| **4. Salida de sonido** | Lista las salidas (altavoz, HDMI, Bluetooth...), eliges el número, suenan dos tonos y te pregunta si los has oído: si dices que no, **vuelve a la salida de antes** |
+| **5. Mini pantalla** | Solo si ya la conectaste ([Paso 8](#paso-10-mini-pantalla-de-estado-opcional)); detecta su dirección y pregunta el chip |
 
 ✅ Al final reinicia solo lo que hace falta y dice «Listo». **Con eso puedes saltarte los apartados 7.1, 7.3 y la parte del micrófono de 7.5** (el resto sigue siendo necesario: red, cámara).
 
