@@ -15,14 +15,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "home"))
 T = Path(tempfile.mkdtemp())
 CONF = T / "pcpi.conf"
-os.environ.update({"PCPI_CONF": str(CONF), "PCPI_MODE_FILE": str(T / "mode"), "PCPI_RUN_DIR": str(T / "run"), "PCPI_NOWPLAYING": str(T / "np.json"),
-                   "PCPI_VOICE_STATE": str(T / "v.json"), "PCPI_TIMERS": str(T / "t.json"), "PCPI_BOOKMARKS": str(T / "bm.json"), "PCPI_MUSIC_DIR": str(T / "music")})
+ENV = {"PCPI_CONF": str(CONF), "PCPI_MODE_FILE": str(T / "mode"), "PCPI_RUN_DIR": str(T / "run"), "PCPI_NOWPLAYING": str(T / "np.json"),
+       "PCPI_VOICE_STATE": str(T / "v.json"), "PCPI_TIMERS": str(T / "t.json"), "PCPI_BOOKMARKS": str(T / "bm.json"), "PCPI_MUSIC_DIR": str(T / "music")}
 import server  # noqa: E402
 
 
 class ApiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        os.environ.update(ENV)              # en la suite entera otros modulos cambian estas variables: se fijan aqui, justo antes de usarlas
         cls.srv = server.make_server("127.0.0.1", 0)
         cls.base = "http://127.0.0.1:%d" % cls.srv.server_address[1]
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
@@ -32,6 +33,7 @@ class ApiTest(unittest.TestCase):
         cls.srv.shutdown()
 
     def setUp(self):
+        os.environ.update(ENV)
         CONF.write_text("")
 
     def post(self, body):
