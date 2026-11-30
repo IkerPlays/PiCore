@@ -244,7 +244,6 @@ sync_audio() {
 # SOLO esta sesion habla con BlueZ y PipeWire. El estado (aparatos, ocupado, mensaje) queda en /run/pcpi/bt.json y se refresca cada BT_EVERY s.
 BT_EVERY="${PCPI_BT_EVERY:-30}"
 last_bt=-1
-bt_busy=0
 bt_auto=0                 # reconexion automatica al ultimo aparato: se intenta una vez por sesion
 BT_LAST="${PCPI_BT_LAST:-${XDG_CONFIG_HOME:-$HOME/.config}/pcpi/bt-last}"
 bt_publish() {            # bt_publish "mensaje" busy(0/1)
