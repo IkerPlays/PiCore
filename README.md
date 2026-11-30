@@ -55,6 +55,8 @@ En la demo funciona **casi todo lo visual**: Casa (reloj, tiempo, Pi-hole, tempo
 make emulate        # o: python3 tools/emulate.py   (Windows: python tools\emulate.py)
 ```
 
+En **Windows**, doble clic en `emular-windows.bat` (necesita Python 3). Para probar el táctil de tu pantalla con la demo, el botón **«Sin marco»** del simulador abre Casa a pantalla completa. La lista para cuando llegue la Pi: [docs/PRIMER_DIA.md](docs/PRIMER_DIA.md).
+
 Abre <http://127.0.0.1:8080> y tienes el modo Casa funcionando en tu ordenador con un Pi-hole falso, tiempo, cámara de prueba y dos canciones de prueba en Musix. En la misma terminal **escribes lo que dirías**: `oye pi qué hora es`, `/musica play Canción - Artista`, `/mode iker`... Usa el mismo código que la Pi real.
 
 ## Instalar
