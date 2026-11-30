@@ -51,6 +51,18 @@ class EmulatorTest(unittest.TestCase):
             p.wait(5)
 
 
+class RutasDeWindowsTest(unittest.TestCase):
+    """Una ruta de Windows con espacios y barras invertidas tiene que llegar entera a netmgr (que parte PCPI_NMCLI con shlex)."""
+
+    def test_nmcli_command_survives_shlex_with_windows_paths(self):
+        import shlex
+        sys.path.insert(0, str(ROOT / "tools"))
+        import emulate
+        py, script = r"C:\Users\Iker Perez\AppData\Local\Programs\Python\Python313\python.exe", r"C:\Users\Iker Perez\PiCore\tools\fake_nmcli.py"
+        self.assertEqual(shlex.split(emulate.comando_nmcli(py, script)), [py, script])
+        self.assertEqual(shlex.split(emulate.comando_nmcli("/usr/bin/python3", "/home/x/fake nmcli.py")), ["/usr/bin/python3", "/home/x/fake nmcli.py"])
+
+
 class LanzadorWindowsTest(unittest.TestCase):
     """emular-windows.bat: doble clic en Windows. Se comprueba lo que se puede sin Windows: que existe, que termina las lineas con CRLF
     (si no, cmd.exe lo interpreta mal) y que apunta a un script y unos argumentos que existen."""

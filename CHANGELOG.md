@@ -6,6 +6,12 @@
 
 
 
+## Windows: rutas con espacios y cámara del emulador
+
+- El emulador pasaba la ruta de su `nmcli` de mentira a `shlex.split` sin proteger: una ruta de Windows (`C:\Users\Iker Perez\...`) perdía las barras y los espacios y el panel de Wi-Fi del emulador no habría funcionado. Ahora va protegida (con test)
+- En Windows la cámara de prueba del emulador se desactiva (el visor usa `select()` sobre tuberías, que Windows no admite) y lo dice al arrancar
+- Revisión estática, **sin probar en un Windows real**
+
 ## Windows: lanzador de doble clic
 
 - Nuevo `emular-windows.bat`: abre el emulador y el navegador (usa `py` o `python`, fuerza UTF-8 y avisa si falta Python). Terminado en CRLF con un `.gitattributes` para que Git no lo estropee. Un test comprueba que es coherente; **no se ha podido ejecutar en un Windows real**

@@ -68,7 +68,7 @@ En **Windows** lo más fácil es el lanzador: haz **doble clic en `emular-window
 python tools\emulate.py
 ```
 
-(si `python` no se reconoce, prueba `py tools\emulate.py`, o instala Python desde <https://www.python.org/downloads/> marcando *Add python.exe to PATH*). Pensado para Linux/macOS; en Windows no está probado.
+(si `python` no se reconoce, prueba `py tools\emulate.py`, o instala Python desde <https://www.python.org/downloads/> marcando *Add python.exe to PATH*). Pensado para Linux/macOS; en Windows no está probado (revisado a mano: **la cámara de prueba del emulador no está disponible en Windows**; el resto sí debería funcionar).
 
 Abre <http://127.0.0.1:8080> en el navegador.
 

@@ -98,6 +98,13 @@ class FakePiHole(BaseHTTPRequestHandler):
         self._json({"error": "no"}, 404)
 
 
+def comando_nmcli(python, script):
+    """Valor de PCPI_NMCLI: netmgr lo parte con shlex (modo POSIX), que se come las barras invertidas y los espacios de una ruta de Windows
+    (C:\\Users\\Iker Perez\\PiCore\\...). Con shlex.quote cada parte llega entera."""
+    import shlex
+    return "%s %s" % (shlex.quote(str(python)), shlex.quote(str(script)))
+
+
 def _consola_tolerante():
     """En Windows la consola o una redireccion puede usar cp1252/cp850: un emoji de la ayuda hacia caer el emulador al arrancar.
     Con errors=replace lo que no cabe sale como «?» y todo sigue funcionando."""
@@ -185,7 +192,7 @@ def main():
         % (_f(_n + _dt.timedelta(hours=3)), _f(_n + _dt.timedelta(hours=4)), (_n + _dt.timedelta(days=1)).strftime("%Y%m%d"), _f(_n + _dt.timedelta(days=3))), encoding="utf-8")
 
     cam = ""
-    if shutil.which("ffmpeg"):
+    if shutil.which("ffmpeg") and os.name != "nt":      # en Windows select() no sirve con tuberias: el visor de camara del servidor no funcionaria
         cam = ("ffmpeg -loglevel error -re -f lavfi -i testsrc2=size=640x480:rate=15 "
                "-c:v mjpeg -q:v 7 -f mpjpeg -boundary_tag frame -")
     write_conf()
@@ -193,7 +200,7 @@ def main():
     os.environ.update(PCPI_CONF=str(tmp / "pcpi.conf"), PCPI_MODE_FILE=str(tmp / "mode"),
                       PCPI_NOWPLAYING=str(tmp / "np.json"), PCPI_VOICE_STATE=str(tmp / "voice.json"), PCPI_NOTES_DIR=str(tmp / "notes"), PCPI_BOOKMARKS=str(tmp / "bookmarks.json"), PCPI_MUSIC_DIR=str(tmp / "music"), PCPI_DEV_FLAGS=str(tmp / "dev.json"), PCPI_MUSIC_EMBED=str(tmp / "musix_embed.json"), PCPI_MUSIC_HISTORY=str(tmp / "musix_history.json"),
                       PCPI_RUN_DIR=str(tmp / "run"), PCPI_DISPLAY_STATE=str(tmp / "display.json"), PCPI_POWER_SUPPLY=str(tmp / "power"), PCPI_TIMERS=str(tmp / "timers.json"), PCPI_MOUNTS=str(tmp / "mounts"), PCPI_BACKUP_DIR=str(tmp / "backups"), PCPI_BACKLIGHT=str(tmp / "backlight"), PCPI_NETS=str(tmp / "nets.json"), PCPI_FAKE_NM=str(tmp / "nm.json"),
-                      PCPI_NMCLI="%s %s" % (sys.executable, ROOT / "tools" / "fake_nmcli.py"),
+                      PCPI_NMCLI=comando_nmcli(sys.executable, ROOT / "tools" / "fake_nmcli.py"),
                       PCPI_ASSETS=str(assets), PCPI_INTRO_STATE=str(tmp / "intro.json"), PCPI_BOOT_ID_FILE=str(tmp / "boot_id"))
     boot_n = [1]
     (tmp / "boot_id").write_text("emulador-1", encoding="utf-8")
@@ -279,7 +286,7 @@ def main():
     boot_url = "http://%s:%d/loading?to=%s&boot=1" % (a.host, a.port, a.mode)
     print("Intros + carga (como al encender la Pi):  %s" % boot_url, flush=True)
     if not cam:
-        print("(sin ffmpeg: la camara no esta disponible en el emulador)")
+        print("(en Windows la camara del emulador no esta disponible)" if os.name == "nt" else "(sin ffmpeg: la camara no esta disponible en el emulador)")
     if a.open:
         import webbrowser
         webbrowser.open(boot_url)
