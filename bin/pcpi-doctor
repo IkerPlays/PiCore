@@ -128,6 +128,25 @@ if [ -x /opt/pcpi/venv/bin/python ]; then
   if systemctl --user is-active --quiet pcpi-voice 2>/dev/null; then ok "servicio pcpi-voice activo"; else warn "pcpi-voice parado: systemctl --user status pcpi-voice"; fi
 else warn "voz no instalada (./install.sh --voice)"; fi
 
+echo "Pantalla tactil"
+tdev="${PCPI_INPUT_DEVICES:-/proc/bus/input/devices}"
+if [ -r "$tdev" ]; then
+  # un dispositivo es una pantalla tactil si el nucleo lo marca como «directo» (B: PROP=2 = INPUT_PROP_DIRECT) o si su nombre dice touch
+  touch="$(python3 - "$tdev" 2>/dev/null <<'PY'
+import re, sys
+bloques = open(sys.argv[1], encoding="utf-8", errors="replace").read().split("\n\n")
+for b in bloques:
+    nombre = re.search(r'^N: Name="(.*)"', b, re.M)
+    prop = re.search(r"^B: PROP=([0-9a-fA-F]+)", b, re.M)
+    directo = bool(prop) and bool(int(prop.group(1), 16) & 2)
+    if nombre and (directo or re.search(r"touch|goodix|ilitek|egalax|ft5|multitouch", nombre.group(1), re.I)):
+        print(nombre.group(1))
+PY
+)"
+  if [ -n "$touch" ]; then ok "pantalla tactil detectada: $(echo "$touch" | head -1)"
+  else warn "no detecto ninguna pantalla tactil: revisa el cable USB del tactil (otro puerto/cable) y mira 'cat /proc/bus/input/devices'"; fi
+fi
+
 echo "Camara"
 ls /dev/video* >/dev/null 2>&1 && ok "$(ls /dev/video* | tr '\n' ' ')" || warn "sin /dev/video*"
 command -v ffmpeg >/dev/null && ok "ffmpeg instalado" || warn "falta ffmpeg: ./install.sh --camera"

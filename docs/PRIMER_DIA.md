@@ -25,7 +25,7 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 | Pantalla negra y la luz verde de la Pi parpadea | Revisa que la microSD está bien puesta y que el Imager terminó sin errores |
 | Pantalla negra y la luz roja fija, sin verde | Falta alimentación suficiente: usa el cargador oficial de 27 W |
 | Imagen cortada o de otro tamaño | [Paso 4](TUTORIAL.md#paso-4-primer-arranque): resolución `1024x600` |
-| El táctil no responde | Otro puerto o cable USB; en la Pi 5 prueba los puertos azules (USB 3) y los negros por separado |
+| El táctil no responde | `pcpi-doctor` dice si la Pi lo ve («pantalla tactil detectada»). Otro puerto o cable USB; en la Pi 5 prueba los puertos azules (USB 3) y los negros por separado |
 
 ## Instalar y primera comprobación
 

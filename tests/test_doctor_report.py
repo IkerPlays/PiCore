@@ -37,6 +37,25 @@ class InformeDeDoctor(unittest.TestCase):
                    PATH=str(shims) + os.pathsep + str(ROOT / "bin") + os.pathsep + os.environ["PATH"])
         return subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
 
+    def doctor_con_dispositivos(self, texto):
+        t = Path(tempfile.mkdtemp())
+        f = t / "devices"
+        f.write_text(texto)
+        env = dict(os.environ, HOME=str(t), PCPI_CONF=str(t / "pcpi.conf"), PCPI_INPUT_DEVICES=str(f), PCPI_PORT="1",
+                   PATH=str(ROOT / "bin") + os.pathsep + os.environ["PATH"])
+        return subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
+
+    def test_detecta_la_pantalla_tactil_y_avisa_si_no_hay(self):
+        teclado = 'I: Bus=0003 Vendor=046d Product=c31c Version=0110\nN: Name="Logitech USB Keyboard"\nB: PROP=0\nB: EV=120013\n\n'
+        tactil = 'I: Bus=0003 Vendor=222a Product=0001 Version=0110\nN: Name="ILITEK ILITEK-TP"\nB: PROP=2\nB: EV=b\n\n'
+        con = self.doctor_con_dispositivos(teclado + tactil)
+        self.assertIn("pantalla tactil detectada: ILITEK ILITEK-TP", con)
+        sin = self.doctor_con_dispositivos(teclado)
+        self.assertNotIn("pantalla tactil detectada", sin)
+        self.assertIn("no detecto ninguna pantalla tactil", sin)
+        directo = self.doctor_con_dispositivos('N: Name="Panel raro"\nB: PROP=2\n\n')               # sin «touch» en el nombre, pero el nucleo lo marca como directo
+        self.assertIn("pantalla tactil detectada: Panel raro", directo)
+
     def test_la_camara_se_prueba_con_un_fotograma_de_verdad(self):
         self.assertIn("la camara da imagen", self.doctor_con_camara(0))
         malo = self.doctor_con_camara(1)

@@ -6,6 +6,10 @@
 
 
 
+## Doctor: detecta la pantalla táctil
+
+- `pcpi-doctor` tiene una sección «Pantalla tactil»: busca en `/proc/bus/input/devices` un dispositivo que el núcleo marque como pantalla directa (`PROP=2`) o con nombre de táctil, y avisa de revisar el cable USB si no hay ninguno. Probado con listas de dispositivos de ejemplo; **sin probar con una pantalla real**
+
 ## Voz: «prueba el micrófono»
 
 - Dice «Di algo durante tres segundos», pide la grabación a la sesión y cuenta el resultado («Se oye bien», «bajo», «silencio»…). Solo acepta un resultado nuevo (no el de una prueba anterior). También en el simulador
