@@ -1394,7 +1394,7 @@ PREFS = {
     "night_from": ("display", "night_from", "int", 0, 23),
     "night_to": ("display", "night_to", "int", 0, 23),
     "night_level": ("display", "night_level", "int", display.MIN_LEVEL, 100),
-    "ui_scale": ("ui", "scale", "int", 80, 150),          # tamano de la interfaz en %: lo aplica pcpi-session al lanzar Chromium (--force-device-scale-factor)
+    "ui_scale": ("ui", "scale", "int", 80, 130),          # tamano de la interfaz en %: lo aplica pcpi-session al lanzar Chromium (--force-device-scale-factor)
 }
 PREF_DEFAULTS = {"idle_minutes": 5, "night_from": 22, "night_to": 7, "night_level": 40, "ui_scale": 100}
 

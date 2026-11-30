@@ -179,7 +179,7 @@ timeout = 90
 keep_alive = 2m
 
 [ui]
-# Tamano de la interfaz en % (80-150). Si todo se ve pequeno en tu pantalla tactil, sube a 115 o 130: se aplica al relanzar el navegador
+# Tamano de la interfaz en % (80-130; a partir de 140 Casa deja de caber). Si todo se ve pequeno en tu pantalla tactil, sube a 110, 120 o 130: se aplica al relanzar el navegador
 # (pcpi-session lo hace solo, en unos segundos, al cambiar este valor o desde Casa > Sistema > Preferencias).
 scale = 100
 

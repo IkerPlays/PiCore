@@ -56,12 +56,12 @@ rss_of_pids_mb() {
 }
 browser_rss_mb() { rss_of_pids_mb $(pgrep -f -- "--user-data-dir=$PROFILE( |\$)" 2>/dev/null); }
 
-# Tamano de la interfaz (% de [ui] scale, 80-150; 100 si no hay o es invalido). Se aplica con --force-device-scale-factor al lanzar Chromium.
+# Tamano de la interfaz (% de [ui] scale, 80-130; 100 si no hay o es invalido). Se aplica con --force-device-scale-factor al lanzar Chromium.
 ui_scale() {
   local s=""
   command -v pcpi-config >/dev/null && s="$(pcpi-config get ui scale 2>/dev/null)" || true
   case "$s" in ''|*[!0-9]*) s=100 ;; esac
-  [ "$s" -ge 80 ] 2>/dev/null && [ "$s" -le 150 ] || s=100
+  [ "$s" -ge 80 ] 2>/dev/null && [ "$s" -le 130 ] || s=100
   echo "$s"
 }
 

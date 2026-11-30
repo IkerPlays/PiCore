@@ -1166,7 +1166,7 @@ async function pwrClick(action, id, label) {
 /* ---- preferencias: solo las de una lista cerrada del servidor (salvapantallas y noche) ---- */
 let prefs = {};
 const PF_FMT = {idle_minutes: v => v + " min", night_from: v => pad2(v) + ":00", night_to: v => pad2(v) + ":00", night_level: v => v + " %", ui_scale: v => v + " %"};
-const PF_LIM = {idle_minutes: [1, 120], night_from: [0, 23], night_to: [0, 23], night_level: [10, 100], ui_scale: [80, 150]};
+const PF_LIM = {idle_minutes: [1, 120], night_from: [0, 23], night_to: [0, 23], night_level: [10, 100], ui_scale: [80, 130]};
 function drawPrefs() {
   $("pf-screensaver").setAttribute("aria-checked", prefs.screensaver === false ? "false" : "true");
   for (const k in PF_FMT) if (prefs[k] != null) $("pf-" + k).textContent = PF_FMT[k](prefs[k]);

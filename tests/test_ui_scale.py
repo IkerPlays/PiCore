@@ -48,7 +48,7 @@ class ApiTest(unittest.TestCase):
         self.assertEqual((code, d["prefs"]["ui_scale"]), (200, 130))
         self.assertIn("[ui]", CONF.read_text())
         self.assertIn("scale = 130", CONF.read_text())
-        self.assertEqual(self.post({"action": "pref_set", "key": "ui_scale", "value": 999})[1]["prefs"]["ui_scale"], 150)     # tope
+        self.assertEqual(self.post({"action": "pref_set", "key": "ui_scale", "value": 999})[1]["prefs"]["ui_scale"], 130)     # tope
         self.assertEqual(self.post({"action": "pref_set", "key": "ui_scale", "value": 5})[1]["prefs"]["ui_scale"], 80)         # minimo
 
     def test_bad_values_are_rejected(self):
