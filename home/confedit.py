@@ -86,7 +86,8 @@ def write_atomic(path, text):
 def set_file(path, section, key, value):
     """Cambia (o crea) `key` en `section` del archivo `path`."""
     try:
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
     except FileNotFoundError:
         text = ""
     write_atomic(path, set_value(text, section, key, str(value)))

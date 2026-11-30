@@ -52,6 +52,12 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra }
   const chip = await c.evaluate(() => { const r = document.getElementById('chip-sys').getBoundingClientRect(); const h = [1, 2, 3, 4].map(d => { const e = document.elementFromPoint(r.left + r.width / 2, r.bottom + d); return e && e.id; }); return h.join(','); });
   check('los iconos de la barra responden al toque un poco fuera de su dibujo (zona >= 44 px)', chip === 'chip-sys,chip-sys,chip-sys,chip-sys', String(chip));
   // --- audio y Bluetooth (aparatos de mentira): elegir salida, emparejar/conectar y que el sonido salga por los auriculares
+  await c.evaluate(() => window.PCPI_DEMO.say('abre los ajustes'));
+  await c.waitForFunction(() => { const e = document.getElementById('pf-ui_scale'); return e && e.textContent.trim() !== ''; }, null, { timeout: 6000 }).catch(() => {});
+  const antes = await c.evaluate(() => document.getElementById('pf-ui_scale') && document.getElementById('pf-ui_scale').textContent);
+  await c.evaluate(() => document.querySelector('#prefs button[data-k="ui_scale"][data-d="10"]').click());
+  check('el tamaño de la interfaz sube 10 puntos en Preferencias (100 % → 110 %)', await c.waitForFunction(() => document.getElementById('pf-ui_scale').textContent === '110 %', null, { timeout: 3000 }).then(() => true).catch(() => false), String(antes));
+  await c.evaluate(() => window.PCPI_DEMO.say('cierra esto'));
   await c.evaluate(() => window.PCPI_DEMO.say('abre el bluetooth'));
   check('la voz abre la hoja de audio y Bluetooth', await c.waitForFunction(() => document.getElementById('apanel').classList.contains('on'), null, { timeout: 9000 }).then(() => true).catch(() => false));
   check('la hoja lista el altavoz de la Pi y los auriculares de ejemplo', await c.waitForFunction(() => document.querySelectorAll('#a-out .adev').length >= 1 && document.querySelectorAll('#a-bt .adev').length >= 1, null, { timeout: 9000 }).then(() => true).catch(() => false));

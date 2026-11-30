@@ -517,6 +517,8 @@
     <div class="pf"><span>Salta tras</span><div class="st"><button data-k="idle_minutes" data-d="-1" aria-label="Menos">-</button><b id="pf-idle_minutes"></b><button data-k="idle_minutes" data-d="1" aria-label="Más">+</button></div></div>
     <div class="pf"><span>Noche desde las</span><div class="st"><button data-k="night_from" data-d="-1" aria-label="Menos">-</button><b id="pf-night_from"></b><button data-k="night_from" data-d="1" aria-label="Más">+</button></div></div>
     <div class="pf"><span>Hasta las</span><div class="st"><button data-k="night_to" data-d="-1" aria-label="Menos">-</button><b id="pf-night_to"></b><button data-k="night_to" data-d="1" aria-label="Más">+</button></div></div>
+    <div class="pf"><span>Tamaño de la interfaz</span><div class="st"><button data-k="ui_scale" data-d="-10" aria-label="Menos">-</button><b id="pf-ui_scale"></b><button data-k="ui_scale" data-d="10" aria-label="Más">+</button></div></div>
+    <div class="pf" id="pf-ui-note" style="color:var(--dim);font-size:13px"><span>Al cambiarlo, la pantalla se recarga en unos segundos.</span></div>
     <div class="pf"><span>Brillo de noche</span><div class="st"><button data-k="night_level" data-d="-10" aria-label="Menos">-</button><b id="pf-night_level"></b><button data-k="night_level" data-d="10" aria-label="Más">+</button></div></div>
   </div>
   <div class="pwr"><button id="s-reboot">Reiniciar</button><button id="s-off">Apagar</button></div>
@@ -1163,8 +1165,8 @@ async function pwrClick(action, id, label) {
 }
 /* ---- preferencias: solo las de una lista cerrada del servidor (salvapantallas y noche) ---- */
 let prefs = {};
-const PF_FMT = {idle_minutes: v => v + " min", night_from: v => pad2(v) + ":00", night_to: v => pad2(v) + ":00", night_level: v => v + " %"};
-const PF_LIM = {idle_minutes: [1, 120], night_from: [0, 23], night_to: [0, 23], night_level: [10, 100]};
+const PF_FMT = {idle_minutes: v => v + " min", night_from: v => pad2(v) + ":00", night_to: v => pad2(v) + ":00", night_level: v => v + " %", ui_scale: v => v + " %"};
+const PF_LIM = {idle_minutes: [1, 120], night_from: [0, 23], night_to: [0, 23], night_level: [10, 100], ui_scale: [80, 150]};
 function drawPrefs() {
   $("pf-screensaver").setAttribute("aria-checked", prefs.screensaver === false ? "false" : "true");
   for (const k in PF_FMT) if (prefs[k] != null) $("pf-" + k).textContent = PF_FMT[k](prefs[k]);

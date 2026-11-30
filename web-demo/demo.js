@@ -392,7 +392,7 @@
       } else return ERR("accion invalida");
       LS.set("audio", S.audio); return J({ ok: true });
     }
-    const prefs = () => Object.assign({ screensaver: true, idle_minutes: 5, night_from: 22, night_to: 7, night_level: 40 }, LS.get("prefs", {}));
+    const prefs = () => Object.assign({ screensaver: true, idle_minutes: 5, night_from: 22, night_to: 7, night_level: 40, ui_scale: 100 }, LS.get("prefs", {}));
     if (p === "/api/settings") {                                // ciudad del tiempo: lista de ejemplo (la demo no usa internet)
       if (body.action === "city_search") {
         const q = norm(String(body.q || "").trim());
@@ -410,7 +410,7 @@
       }
       if (body.action === "prefs_get") return J({ prefs: prefs() });
       if (body.action === "pref_set") {
-        const lim = { idle_minutes: [1, 120], night_from: [0, 23], night_to: [0, 23], night_level: [10, 100] }, k = body.key, v = body.value;
+        const lim = { idle_minutes: [1, 120], night_from: [0, 23], night_to: [0, 23], night_level: [10, 100], ui_scale: [80, 150] }, k = body.key, v = body.value;
         if (k === "screensaver") { if (typeof v !== "boolean") return ERR("valor invalido"); }
         else if (lim[k]) { if (typeof v !== "number" || v !== v) return ERR("valor invalido"); }
         else return ERR("ajuste no permitido");

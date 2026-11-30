@@ -56,6 +56,15 @@ rss_of_pids_mb() {
 }
 browser_rss_mb() { rss_of_pids_mb $(pgrep -f -- "--user-data-dir=$PROFILE( |\$)" 2>/dev/null); }
 
+# Tamano de la interfaz (% de [ui] scale, 80-150; 100 si no hay o es invalido). Se aplica con --force-device-scale-factor al lanzar Chromium.
+ui_scale() {
+  local s=""
+  command -v pcpi-config >/dev/null && s="$(pcpi-config get ui scale 2>/dev/null)" || true
+  case "$s" in ''|*[!0-9]*) s=100 ;; esac
+  [ "$s" -ge 80 ] 2>/dev/null && [ "$s" -le 150 ] || s=100
+  echo "$s"
+}
+
 common_flags() {
   # la coma de --disable-features=A,B es parte del valor, no un separador
   # shellcheck disable=SC2054
@@ -65,6 +74,8 @@ common_flags() {
          --disable-background-networking --disable-features=Translate,MediaRouter
          --autoplay-policy=no-user-gesture-required)
   [ -n "${WAYLAND_DISPLAY:-}" ] && FLAGS+=(--ozone-platform=wayland)
+  UI_SCALE_NOW="$(ui_scale)"
+  [ "$UI_SCALE_NOW" != 100 ] && FLAGS+=(--force-device-scale-factor="$(awk -v s="$UI_SCALE_NOW" 'BEGIN{printf "%.2f", s/100}')")
   return 0
 }
 
@@ -75,6 +86,7 @@ start_loader() {
   local mode="$1" boot="$2"
   common_flags
   wait_server
+  BROWSER_SCALE="$UI_SCALE_NOW"
   FLAGS+=(--kiosk --user-data-dir="$PROFILE" --overscroll-history-navigation=0 --disable-pinch)
   setsid nohup "$CHROMIUM" "${FLAGS[@]}" "http://localhost:$PORT/loading?to=$mode&boot=$boot" >/dev/null 2>&1 9>&- &
 }
@@ -84,6 +96,7 @@ start_mode() {
   local mode="$1"
   launched_at="$(now_s)"
   common_flags
+  BROWSER_SCALE="$UI_SCALE_NOW"
   wait_server
   if [ "$mode" = home ]; then
     FLAGS+=(--kiosk --user-data-dir="$PROFILE" --overscroll-history-navigation=0 --disable-pinch)
@@ -460,7 +473,9 @@ while true; do
     if ! browser_alive; then relaunch "$mode"
     # El latido solo vale para la UI de Casa y la pantalla de carga. En Iker la ventana es un navegador normal:
     # puedes cerrar la pestaña de notas o dejarla oculta (Chromium frena sus temporizadores) y seguir navegando.
-    elif { [ "$mode" = home ] || [ "$phase" = loading ]; } && [ "$(heartbeat_age)" -gt "$ALIVE_TIMEOUT" ]; then relaunch "$mode"; fi
+    elif { [ "$mode" = home ] || [ "$phase" = loading ]; } && [ "$(heartbeat_age)" -gt "$ALIVE_TIMEOUT" ]; then relaunch "$mode"
+    # cambio del tamano de la interfaz (desde la pantalla o en pcpi.conf): Chromium solo lo toma al lanzarse
+    elif [ "$(ui_scale)" != "${BROWSER_SCALE:-100}" ]; then echo "pcpi-session: cambia el tamano de la interfaz a $(ui_scale) %: se relanza el navegador" >&2; relaunch "$mode"; fi
   fi
 
   # Memoria del navegador de Casa: cada ~10 min mira cuanto usa. Pasado el limite se relanza de madrugada (3-6 h) o ya, si dobla el limite.

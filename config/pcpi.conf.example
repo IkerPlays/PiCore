@@ -178,6 +178,11 @@ timeout = 90
 # Cuanto tiempo se queda el modelo en RAM tras contestar (libera memoria despues).
 keep_alive = 2m
 
+[ui]
+# Tamano de la interfaz en % (80-150). Si todo se ve pequeno en tu pantalla tactil, sube a 115 o 130: se aplica al relanzar el navegador
+# (pcpi-session lo hace solo, en unos segundos, al cambiar este valor o desde Casa > Sistema > Preferencias).
+scale = 100
+
 [screensaver]
 # Salvapantallas / marco de fotos del modo Casa: tras un rato sin tocar la pantalla se muestran tus fotos de
 # extra-assets/photos/ (png, jpg, webp) con la hora, y se baja con el brillo nocturno. Un toque lo quita.

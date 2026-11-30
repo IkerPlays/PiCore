@@ -6,6 +6,12 @@
 
 
 
+## Tamaño de la interfaz (80–150 %)
+
+- Nueva preferencia en Casa → Sistema → Preferencias (`[ui] scale` en `pcpi.conf`). En una pantalla táctil de 7" el texto de 14 px sale diminuto; así se puede subir sin tocar código
+- Se aplica con `--force-device-scale-factor` al lanzar Chromium y `pcpi-session` lo relanza solo (en unos segundos) cuando cambia el valor. Probé antes el zoom de CSS: descuadraba Casa a partir del 125 %, por eso se usa la escala del navegador, con la que Casa cabe como en una pantalla de 800 px (ya comprobado)
+- El servidor limita el valor a 80–150 y rechaza lo que no sea un número. Pruebas con un Chromium simulado que anota sus argumentos. **Sin probar con una pantalla real**
+
 ## Windows: `\` y `:` no pueden saltarse la regla de archivos ocultos
 
 - El servidor de `extra-assets` parte la ruta por `/` para rechazar carpetas ocultas; en Windows `\` también separa carpetas y `:` abre unidades, así que `start\.h264\x.mp4` se la saltaba (seguía dentro de `extra-assets`, pero no debía servirse). Ahora en Windows se rechazan ambos. Test que simula Windows (comprobado: falla sin el arreglo)
