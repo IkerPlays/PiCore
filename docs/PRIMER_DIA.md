@@ -25,6 +25,9 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 | Pantalla negra y la luz verde de la Pi parpadea | Revisa que la microSD está bien puesta y que el Imager terminó sin errores |
 | Pantalla negra y la luz roja fija, sin verde | Falta alimentación suficiente: usa el cargador oficial de 27 W |
 | Imagen cortada o de otro tamaño | [Paso 4](TUTORIAL.md#paso-4-primer-arranque): resolución `1024x600` |
+| La Pi arranca (luz verde que parpadea) pero la pantalla queda negra | Prueba el **otro** micro-HDMI de la Pi (el más cercano al USB-C de alimentación es HDMI0) y, si la pantalla es de 1024x600, añade ` video=HDMI-A-1:1024x600@60` al final de la línea de `/boot/firmware/cmdline.txt` (Paso 4) |
+| Todo se ve pequeño | Casa → Sistema → Preferencias → **Tamaño de la interfaz** (sube a 110–130 %); se recarga sola |
+| Se toca en un sitio y responde en otro (táctil invertido o desplazado) | Es la calibración del táctil, no de PiCore. Dime el modelo de la pantalla y `cat /proc/bus/input/devices`; no lo he podido probar y no quiero darte un truco que no he comprobado |
 | El táctil no responde | `pcpi-doctor` dice si la Pi lo ve («pantalla tactil detectada»). Otro puerto o cable USB; en la Pi 5 prueba los puertos azules (USB 3) y los negros por separado |
 
 ## Instalar y primera comprobación
