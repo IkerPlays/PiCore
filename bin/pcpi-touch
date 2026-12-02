@@ -5,6 +5,8 @@
   pcpi-touch lista                   lo mismo
   pcpi-touch matriz "a b c d e f"    pone esa matriz de calibracion (libinput) a tu pantalla tactil
                                      [--dispositivo NOMBRE si hay varias]
+  pcpi-touch sumar "a b c d e f"     como «matriz», pero componiendo con la correccion que ya hay (si repites la prueba con una
+                                     correccion puesta, lo que mide es lo que FALTA: usa «sumar» con la matriz que te da)
   pcpi-touch normal                  quita la correccion
 
 Escribe /etc/udev/rules.d/99-pcpi-touch.rules (pide sudo) y hay que reiniciar. SIN PROBAR con una pantalla tactil real."""
@@ -30,14 +32,14 @@ def main(argv):
             print("Pantallas tactiles: %s" % (", ".join(st["devices"]) or "ninguna detectada"))
             print("Correccion puesta: %s" % ("matriz %s para «%s»" % (st["rule"]["matrix"], st["rule"]["name"]) if st["rule"] else "ninguna"))
             return 0
-        if cmd == "matriz" and len(argv) > 2:
+        if cmd in ("matriz", "sumar") and len(argv) > 2:
             nombre = None
             if "--dispositivo" in argv:
                 i = argv.index("--dispositivo")
                 nombre = argv[i + 1] if i + 1 < len(argv) else None
                 if nombre is None:
                     raise ValueError("falta el nombre tras --dispositivo")
-            out = touchfix.apply(argv[2], nombre)
+            out = (touchfix.add if cmd == "sumar" else touchfix.apply)(argv[2], nombre)
         elif cmd == "normal":
             out = touchfix.reset()
         else:

@@ -105,6 +105,20 @@ class ApplyTest(unittest.TestCase):
         self.assertTrue(r["ok"], r)
         self.assertTrue(any(c[:3] == ["sudo", "tee", str(self.rules)] for c in self.calls), self.calls)
 
+    def test_compose_and_add(self):
+        inv_x = [-1, 0, 1, 0, 1, 0]
+        self.assertEqual(touchfix.compose(inv_x, inv_x), [1, 0, 0, 0, 1, 0])                    # invertir dos veces = nada
+        self.assertEqual(touchfix.compose([1, 0, 0, 0, 1, 0], inv_x), inv_x)                    # sobre la identidad, el ajuste tal cual
+        self.assertEqual(touchfix.compose(inv_x, [1, 0, 0, 0, -1, 1]), [-1, 0, 1, 0, -1, 1])     # X y luego Y = girado 180
+        touchfix.apply("-1 0 1 0 1 0", run=self.run_fake)
+        r = touchfix.add("1 0 0 0 -1 1", run=self.run_fake)                                      # ya habia invertir-X; la prueba pide invertir-Y
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(touchfix.current()["matrix"], "-1 0 1 0 -1 1")
+        self.assertEqual(touchfix.current()["name"], "ILITEK ILITEK-TP")
+        self.rules.unlink()
+        self.assertTrue(touchfix.add("1 0 0 0 -1 1", run=self.run_fake)["ok"])                   # sin nada previo equivale a «matriz»
+        self.assertEqual(touchfix.current()["matrix"], "1 0 0 0 -1 1")
+
     def test_reset(self):
         self.assertTrue(touchfix.reset(self.run_fake)["ok"])                  # sin nada puesto
         touchfix.apply("-1 0 1 0 1 0", run=self.run_fake)
@@ -140,6 +154,12 @@ class CliTest(unittest.TestCase):
         self.assertIn("matriz -1 0 1 0 1 0", self.cli("estado").stdout)
         self.assertEqual(self.cli("normal").returncode, 0)
         self.assertFalse(self.rules.exists())
+
+    def test_sumar_from_the_cli(self):
+        self.assertEqual(self.cli("matriz", "-1 0 1 0 1 0").returncode, 0)
+        r = self.cli("sumar", "1 0 0 0 -1 1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('="-1 0 1 0 -1 1"', self.rules.read_text())
 
     def test_bad_usage(self):
         self.assertEqual(self.cli("matriz", "hola").returncode, 2)

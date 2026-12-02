@@ -243,7 +243,7 @@
     var r = analyze(state.samples), v = root.querySelector('[data-v="touch"]');
     var card = el("div", { class: "hw-result " + (r.ok ? "ok" : "bad"), id: "hw-result", "data-level": r.level }, [
       el("p", { id: "hw-verdict", text: r.message }),
-      r.matrix ? el("p", { id: "hw-fix", text: "Para corregirlo, en la terminal de la Pi:  pcpi-touch matriz " + r.matrix }) : el("span", {}),
+      r.matrix ? el("p", { id: "hw-fix", text: "Para corregirlo, en la terminal de la Pi:  pcpi-touch matriz " + r.matrix + "   (si ya habías aplicado una corrección antes: pcpi-touch sumar " + r.matrix + ")" }) : el("span", {}),
       el("small", { text: "Error medio " + r.errMean + " px · máximo " + r.errMax + " px · multitáctil: hasta " + state.maxFingers + " dedo" + (state.maxFingers === 1 ? "" : "s") + " (toca con varios dedos a la vez para probarlo)." }),
       el("div", { class: "hw-row" }, [
         el("button", { type: "button", id: "hw-again", text: "Repetir" }),

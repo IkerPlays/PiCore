@@ -50,7 +50,7 @@ def valid_matrix(texto):
 
 
 def fmt(nums):
-    return " ".join(("%g" % round(n, 4)) for n in nums)
+    return " ".join(("%g" % (round(n, 4) + 0.0)) for n in nums)         # «+ 0.0» convierte -0.0 en 0.0
 
 
 def valid_name(nombre):
@@ -100,6 +100,25 @@ def _reload(run):
         except (OSError, subprocess.TimeoutExpired):
             return False
     return True
+
+
+def compose(base, extra):
+    """Matriz total al aplicar primero `base` (la que ya hay puesta) y despues `extra` (el ajuste que da la prueba tras ella). Ambas [a b c d e f]
+    = [[a b c], [d e f], [0 0 1]]; total = extra x base."""
+    a0, b0, c0, d0, e0, f0 = base
+    a1, b1, c1, d1, e1, f1 = extra
+    return [a1 * a0 + b1 * d0, a1 * b0 + b1 * e0, a1 * c0 + b1 * f0 + c1,
+            d1 * a0 + e1 * d0, d1 * b0 + e1 * e0, d1 * c0 + e1 * f0 + f1]
+
+
+def add(matriz, nombre=None, run=subprocess.run):
+    """Como `apply`, pero componiendo con la correccion que ya hubiera (la prueba, repetida con la correccion puesta, mide el RESTO)."""
+    extra = valid_matrix(matriz)
+    cur = current()
+    total = compose(valid_matrix(cur["matrix"]), extra) if cur else extra
+    if cur and nombre is None:
+        nombre = cur["name"]
+    return apply(fmt(total), nombre, run)
 
 
 def apply(matriz, nombre=None, run=subprocess.run):

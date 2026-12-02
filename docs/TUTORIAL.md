@@ -1237,7 +1237,7 @@ pcpi-mode home | iker | desktop | dev    # cambiar de modo (muestra la pantalla 
 pcpi-ask "pregunta"                      # preguntar a la IA local (si instalaste --ai)
 pcpi-sound volume 40 | mute | test       # volumen del sistema y prueba de sonido
 pcpi-sound devices                       # salidas y entradas de audio (con sus numeros)
-pcpi-touch lista | matriz "a b c d e f" | normal   # corregir un tactil invertido/desplazado (te da el comando la prueba de Casa)
+pcpi-touch lista | matriz "a b c d e f" | sumar "…" | normal   # corregir un tactil invertido/desplazado (te da el comando la prueba de Casa)
 pcpi-sound mic-test                      # graba 3 s y dice si el microfono se oye (habla o da palmadas)
 pcpi-bt scan | status | connect MAC      # Bluetooth (tambien: pair, disconnect, forget, power on|off)
 pcpi-update                              # actualizar PiCore (copia previa + git pull + reinstalar)
