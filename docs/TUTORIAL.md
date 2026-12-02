@@ -217,7 +217,8 @@ sudo reboot
 | Problema | Solución |
 |---|---|
 | La imagen sale cortada o mal | *Menú → Preferencias → Screen Configuration* y elige `1024x600`. Si no ves nada, añade ` video=HDMI-A-1:1024x600@60` al **final de la única línea** de `/boot/firmware/cmdline.txt` (con la tarjeta en tu PC o por SSH). |
-| El táctil no responde | Revisa el USB del táctil; prueba otro puerto o cable. |
+| El táctil no responde | Revisa el USB del táctil; prueba otro puerto o cable. `pcpi-doctor` dice si la Pi lo ve. |
+| Se toca en un sitio y responde en otro | Casa → icono del sol → **Probar pantalla y táctil**: te dice si está invertido, girado o desplazado y te da el comando `pcpi-touch matriz "…"` que lo corrige (reinicia después). Ver [PRIMER_DIA](PRIMER_DIA.md) |
 | Sin wifi | Conecta un cable Ethernet o configura el wifi desde el icono de arriba a la derecha. |
 
 ---
@@ -1177,7 +1178,8 @@ Empieza **siempre** por `pcpi-doctor`: marca con `✘` lo que está mal y con `!
 |---|---|
 | Pantalla negra | Micro-HDMI en **HDMI0**; prueba otro cable; mira la alimentación de la pantalla |
 | Imagen mala o cortada | Mira el [Paso 4](#paso-4-primer-arranque) |
-| El táctil no responde | Cable USB del táctil conectado a la Pi; prueba otro puerto/cable |
+| El táctil no responde | Cable USB del táctil conectado a la Pi; prueba otro puerto/cable (`pcpi-doctor` dice si la Pi lo detecta) |
+| El táctil acierta en otro sitio | La prueba de Casa → icono del sol lo diagnostica y te da el comando `pcpi-touch` para corregirlo |
 | Rayo ⚡ o aviso de poca corriente | Usa la **fuente oficial de 27 W**, sin alargadores. `pcpi-doctor` lo detecta |
 | No suena nada | Clic derecho en el volumen → **HDMI**; sube el volumen de la pantalla. Musix usa la salida que elijas ahí ([7.2](#72-musix-música)) |
 | Al reiniciar no arranca el modo | `pcpi-doctor`; vuelve a un modo seguro con `pcpi-mode desktop`; si falta `pcpi-session`, cierra sesión y entra |
