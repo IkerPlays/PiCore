@@ -6,6 +6,10 @@
 
 
 
+## Test de la hoja Sistema independiente del disco real
+
+- `test_ui_smoke` esperaba a que el chip Sistema se pusiera rojo para saber que habían llegado los datos simulados; con el disco real casi lleno ya estaba rojo desde el principio y el test fallaba sin ser un fallo del producto. Ahora espera a los propios datos simulados (comprobado con el disco al 99 %)
+
 ## Primer arranque: la hoja Sistema sugiere probar el táctil
 
 - Si la pantalla es táctil (el navegador la detecta) y nunca ha salido «Bien» en la prueba de 5 puntos, la hoja Sistema enseña «Aún no has probado que el táctil acierte donde tocas» con un botón «Probar». Al salir «Bien» se anota en el navegador y deja de salir. No sale en pantallas sin táctil. Probado con un navegador táctil simulado

@@ -296,6 +296,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
                  health: [{ level: 'bad', text: 'Casi no queda espacio en la tarjeta (0.6 GB libres).' }, { level: 'info', text: 'Hay una actualización' }] };
     await route.fulfill({ response: resp, json: j });
   });
+  // se espera a que lleguen los datos SIMULADOS (no solo a que el chip se ponga rojo: con el disco real casi lleno ya lo esta desde el principio)
+  await page.waitForFunction(() => typeof sysInfo !== 'undefined' && sysInfo && sysInfo.disk && sysInfo.disk.free_gb === 0.6, null, { timeout: 12000 }).catch(() => {});
   await page.waitForFunction(() => document.getElementById('chip-sys').classList.contains('bad'), null, { timeout: 9000 }).catch(() => {});
   check('poco disco pone el chip Sistema en rojo', (await page.getAttribute('#chip-sys', 'class')).includes('bad'));
   await page.click('#chip-sys');
