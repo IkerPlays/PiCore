@@ -261,6 +261,12 @@ def execute(cfg, intent):
                 return "No he podido poner esa canción"
         if n == "volume":
             return "Hecho" if set_volume(a) else "No he podido cambiar el volumen"
+        if n == "sound_test":
+            try:
+                api(cfg, "/api/audio", {"action": "test_lr" if a == "lr" else "test"})
+            except (urllib.error.URLError, ValueError, OSError):
+                return "No he podido probar el sonido"
+            return "Escucha: primero el izquierdo y luego el derecho" if a == "lr" else "Probando el sonido"
         if n == "ui_scale":
             try:
                 prefs = api(cfg, "/api/settings", {"action": "prefs_get"})["prefs"]

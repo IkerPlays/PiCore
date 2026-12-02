@@ -282,6 +282,12 @@ class ExecuteApiIntentsTest(unittest.TestCase):
         self.assertEqual(assistant.voice_mic_test(self.cfg, sleep=lambda s: None), "No he podido probar el micrófono")
         self.srv = type("X", (), {"shutdown": lambda self: None})()          # tearDown vuelve a llamar a shutdown
 
+    def test_sound_test_by_voice(self):
+        self.assertEqual(assistant.execute(self.cfg, ("sound_test", "normal")), "Probando el sonido")
+        self.assertEqual(self.posts[-1][:2], ("/api/audio", {"action": "test"}))
+        self.assertIn("izquierdo", assistant.execute(self.cfg, ("sound_test", "lr")))
+        self.assertEqual(self.posts[-1][:2], ("/api/audio", {"action": "test_lr"}))
+
     def test_ui_scale_by_voice(self):
         self.prefs = {"ui_scale": 100}
         self.assertIn("110 por ciento", assistant.execute(self.cfg, ("ui_scale", "+10")))

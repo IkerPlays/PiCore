@@ -6,6 +6,10 @@
 
 
 
+## Voz: «prueba el sonido» y «prueba izquierda y derecha»
+
+- Suenan los tonos de prueba (normal o estéreo) por la salida elegida. «Prueba el micrófono» sigue siendo otra orden. También en el simulador. Probado con un servidor simulado
+
 ## Prueba de sonido izquierda/derecha
 
 - `pcpi-sound test-lr` y el botón «Izquierda y derecha» de la hoja Audio y Bluetooth: un tono grave (440 Hz) **solo por la izquierda** y luego uno agudo (880 Hz) **solo por la derecha**, para comprobar que los canales no están cambiados (altavoces HDMI, Bluetooth...). Petición `test-lr` de la lista cerrada. El simulador la reproduce con panorámica estéreo real de WebAudio

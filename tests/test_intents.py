@@ -469,6 +469,13 @@ class IntentTest(unittest.TestCase):
         self.assertEqual(i.pick_bt_device(devs)["address"], "B")
         self.assertIsNone(i.pick_bt_device([], "connected"))
 
+    def test_prueba_de_sonido_por_voz(self):
+        for frase, arg in (("prueba el sonido", "normal"), ("prueba los altavoces", "normal"), ("comprueba el audio", "normal"),
+                           ("prueba izquierda y derecha", "lr"), ("prueba los dos altavoces", "lr"), ("haz una prueba de sonido estereo", "lr")):
+            r = i.parse(frase)
+            self.assertEqual((r.name, r.arg), ("sound_test", arg), frase)
+        self.assertEqual(i.parse("prueba el microfono").arg[0], "mic_test")        # el microfono sigue siendo otra prueba
+
     def test_tamano_de_la_interfaz_por_voz(self):
         for frase, arg in (("haz la letra mas grande", "+10"), ("la interfaz mas pequena", "-10"), ("agranda la pantalla", "+10"), ("pon el tamano normal", "100")):
             r = i.parse(frase)

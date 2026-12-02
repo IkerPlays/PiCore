@@ -508,6 +508,10 @@ def parse(text):
             return Intent("bt", ("output_pi", None))
         if has("pon el sonido", "saca el sonido", "sonido en", "sonido por", "usa") and has("auriculares", "bluetooth", "cascos"):
             return Intent("bt", ("output_bt", None))
+    if has("prueba", "probar", "comprueba", "comprobar") and has("izquierda y derecha", "izquierdo y derecho", "estereo", "los dos altavoces", "ambos altavoces"):
+        return Intent("sound_test", "lr")
+    if has("prueba", "probar", "comprueba", "comprobar") and has("sonido", "altavoz", "altavoces", "audio") and not has("microfono"):
+        return Intent("sound_test", "normal")
     if has("microfono") and has("prueba", "probar", "comprueba", "comprobar", "se oye", "funciona"):
         return Intent("bt", ("mic_test", None))
     if has("por donde sale el sonido", "que altavoz uso", "que salida de audio", "que microfono uso", "que microfono esta"):

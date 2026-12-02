@@ -584,6 +584,8 @@
     const t = norm(text).replace(/^(oye pi|hey jarvis|ok pi)[,\s]*/, "").trim(), has = (...k) => k.some(x => t.includes(x)), now = new Date();
     if (!t) return "Dime algo, por ejemplo: qué hora es";
     if (has("cierra esto", "cierra la hoja", "cierra la ventana", "cierra el panel", "cierra todo", "cierra eso", "quita esto")) { S.ui = { seq: S.ui.seq + 1, cmd: "close", arg: null }; return "Cerrado"; }
+    if (has("prueba", "probar", "comprueba", "comprobar") && !has("microfono") && has("izquierda y derecha", "izquierdo y derecho", "estereo", "los dos altavoces", "ambos altavoces")) { beepLR(); return "Escucha: primero el izquierdo y luego el derecho"; }
+    if (has("prueba", "probar", "comprueba", "comprobar") && !has("microfono") && has("sonido", "altavoz", "altavoces", "audio")) { beep(); return "Probando el sonido"; }
     if (has("prueba de pantalla", "prueba la pantalla", "prueba de la pantalla", "prueba el tactil", "prueba de tactil", "comprueba el tactil", "comprueba la pantalla", "probar el tactil", "probar la pantalla", "prueba de colores")) { S.ui = { seq: S.ui.seq + 1, cmd: "open", arg: "hardware" }; return "Abro la prueba de pantalla y táctil"; }
     if ((has("letra", "interfaz", "pantalla") && has("mas grande", "mas pequena", "mas pequeno", "mas chica", "mas chico", "agranda", "achica", "mas grandes")) || has("hazlo mas grande", "hazlo mas pequeno", "tamano normal", "tamano por defecto")) {
       const P = Object.assign({ screensaver: true, idle_minutes: 5, night_from: 22, night_to: 7, night_level: 40, ui_scale: 100 }, LS.get("prefs", {})), cur = P.ui_scale;
