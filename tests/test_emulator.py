@@ -51,6 +51,30 @@ class EmulatorTest(unittest.TestCase):
             p.wait(5)
 
 
+class LimpiezaTest(unittest.TestCase):
+    """El emulador deja su carpeta de datos (varios MB) en la carpeta temporal: tiene que borrarla al pararlo con SIGTERM (como hacen las pruebas)."""
+
+    def test_sigterm_removes_its_temporary_data_folder(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmpdir:
+            port = free_port()
+            env = {**{k: v for k, v in os.environ.items() if not k.startswith("PCPI_")}, "TMPDIR": tmpdir, "TEMP": tmpdir, "TMP": tmpdir}
+            p = subprocess.Popen([sys.executable, str(ROOT / "tools" / "emulate.py"), "--no-repl", "--port", str(port)],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+            try:
+                for _ in range(150):
+                    try:
+                        urllib.request.urlopen("http://127.0.0.1:%d/api/mode" % port, timeout=1)
+                        break
+                    except OSError:
+                        time.sleep(0.2)
+                self.assertTrue(list(Path(tmpdir).glob("pcpi-emu-*")), "el emulador deberia haber creado su carpeta de datos")
+            finally:
+                p.terminate()
+                p.wait(10)
+            self.assertEqual(list(Path(tmpdir).glob("pcpi-emu-*")), [], "al pararlo con SIGTERM tiene que borrar su carpeta temporal")
+
+
 class RutasDeWindowsTest(unittest.TestCase):
     """Una ruta de Windows con espacios y barras invertidas tiene que llegar entera a netmgr (que parte PCPI_NMCLI con shlex)."""
 

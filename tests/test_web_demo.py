@@ -17,12 +17,19 @@ import serve_web_demo  # noqa: E402
 from test_ui_smoke import free_port, node_env  # noqa: E402
 
 
+def temp_dist(add_cleanup, name="dist"):
+    """Carpeta temporal donde construir la demo (con sus videos pesa decenas de MB): se borra al acabar el test (o la clase)."""
+    d = Path(tempfile.mkdtemp(prefix="pcpi-dist-"))
+    add_cleanup(shutil.rmtree, d, True)
+    return d / name
+
+
 class LandingTest(unittest.TestCase):
     """La pagina de inicio (portada de la web): que explique que es, como funciona y para que sirve, y que no tenga enlaces rotos."""
 
     @classmethod
     def setUpClass(cls):
-        cls.out = Path(tempfile.mkdtemp()) / "dist"
+        cls.out = temp_dist(cls.addClassCleanup)
         build_web_demo.build(cls.out)
         cls.html = (cls.out / "index.html").read_text()
 
@@ -97,7 +104,7 @@ class LandingTest(unittest.TestCase):
 class BuildTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.out = Path(tempfile.mkdtemp()) / "dist"
+        cls.out = temp_dist(cls.addClassCleanup)
         build_web_demo.build(cls.out)
 
     def test_expected_files(self):
@@ -134,7 +141,7 @@ class BuildTest(unittest.TestCase):
         old = (b.EXTRA, b.H264)
         try:
             b.EXTRA, b.H264 = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp())
-            out = Path(tempfile.mkdtemp()) / "d"
+            out = temp_dist(self.addCleanup, "d")
             b.build(out)
             man = __import__("json").loads((out / "assets" / "manifest.json").read_text())
             self.assertEqual((man["loading"], man["start"], man["photos"]), ([], [], []))
@@ -190,7 +197,7 @@ class BuildTest(unittest.TestCase):
         self.assertIn("dist-demo/", (ROOT / ".gitignore").read_text())
 
     def test_build_is_clean_and_repeatable(self):
-        out = Path(tempfile.mkdtemp()) / "d"
+        out = temp_dist(self.addCleanup, "d")
         build_web_demo.build(out)
         (out / "basura.txt").write_text("x")
         build_web_demo.build(out)
@@ -200,7 +207,7 @@ class BuildTest(unittest.TestCase):
 @unittest.skipUnless(node_env(), "hace falta node y playwright (npm i -g playwright)")
 class BrowserTest(unittest.TestCase):
     def test_whole_demo_in_a_real_browser(self):
-        out = Path(tempfile.mkdtemp()) / "dist"
+        out = temp_dist(self.addCleanup)
         build_web_demo.build(out)
         port = free_port()
         srv = serve_web_demo.serve(out, port)
@@ -216,7 +223,7 @@ class BrowserTest(unittest.TestCase):
 class PruebaPantallaTactilTest(unittest.TestCase):
     @unittest.skipUnless(node_env(), "hace falta node y playwright")
     def test_la_prueba_detecta_tactil_invertido_desplazado_y_girado(self):
-        out = Path(tempfile.mkdtemp()) / "dist"
+        out = temp_dist(self.addCleanup)
         build_web_demo.build(out)
         port = free_port()
         srv = serve_web_demo.serve(out, port)
@@ -232,7 +239,7 @@ class PruebaPantallaTactilTest(unittest.TestCase):
 class AccesibilidadTest(unittest.TestCase):
     @unittest.skipUnless(node_env(), "hace falta node y playwright")
     def test_todo_control_visible_tiene_nombre(self):
-        out = Path(tempfile.mkdtemp()) / "dist"
+        out = temp_dist(self.addCleanup)
         build_web_demo.build(out)
         port = free_port()
         srv = serve_web_demo.serve(out, port)
@@ -247,7 +254,7 @@ class AccesibilidadTest(unittest.TestCase):
 class PortadaYCarcasa(unittest.TestCase):
     @unittest.skipUnless(node_env(), "hace falta node y playwright")
     def test_portada_y_carcasa_en_un_navegador(self):
-        out = Path(tempfile.mkdtemp()) / "dist"
+        out = temp_dist(self.addCleanup)
         build_web_demo.build(out)
         port = free_port()
         srv = serve_web_demo.serve(out, port)
@@ -263,7 +270,7 @@ class PortadaYCarcasa(unittest.TestCase):
 class Desbordes(unittest.TestCase):
     @unittest.skipUnless(node_env(), "hace falta node y playwright")
     def test_nada_se_sale_de_la_pantalla(self):
-        out = Path(tempfile.mkdtemp()) / "dist"
+        out = temp_dist(self.addCleanup)
         build_web_demo.build(out)
         port = free_port()
         srv = serve_web_demo.serve(out, port)

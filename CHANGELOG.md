@@ -6,6 +6,11 @@
 
 
 
+## Las pruebas ya no llenan el disco
+
+- Encontré que la suite dejaba **miles de carpetas temporales** en `/tmp` (más de 20.000 en una sesión larga, decenas de GB): el emulador no borraba su carpeta de datos al pararlo con SIGTERM, y las pruebas de la demo no borraban sus copias con vídeos. Con el disco casi lleno, hasta `test_ui_smoke` falló (el aviso de «poco espacio» salió de verdad)
+- El emulador ahora sale limpio con SIGTERM y borra su carpeta (test nuevo; comprobado que falla sin el arreglo). Las pruebas de la demo borran lo que construyen. `make test` pasa por `tools/run_tests.py`, que usa su propia carpeta temporal y la borra al acabar (también vale en Windows: `python tools\run_tests.py`)
+
 ## `pcpi-touch`: arregla un táctil invertido o desplazado
 
 - La prueba de pantalla y táctil calcula, además del diagnóstico, la **matriz de calibración** que lo corrige (ajuste afín por mínimos cuadrados, inversa, redondeada a -1/0/1 y comprobada: aplicada a lo tocado, deja los 5 puntos a menos de 48 px; si no, no propone nada) y la enseña como comando: `pcpi-touch matriz "-1 0 1 0 1 0"`

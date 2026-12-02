@@ -117,6 +117,12 @@ def _consola_tolerante():
 
 def main():
     _consola_tolerante()
+    # Las pruebas (y tu terminal con kill) lo paran con SIGTERM: sin esto no corre atexit y la carpeta temporal de datos (varios MB) se queda en /tmp para siempre
+    import signal
+    try:
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    except (ValueError, OSError):
+        pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--host", default="127.0.0.1")
