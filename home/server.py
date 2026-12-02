@@ -1247,7 +1247,7 @@ def dev_post(body):
 
 MUSIC = {"seq": 0, "cmd": None, "arg": None}
 UI = {"seq": 0, "cmd": None, "arg": None}                           # «abre el tiempo»: la pantalla lo recoge al leer /api/status (como la musica)
-UI_HOJAS = ("tiempo", "temporizadores", "sistema", "wifi", "musix", "calendario", "audio")
+UI_HOJAS = ("tiempo", "temporizadores", "sistema", "wifi", "musix", "calendario", "audio", "hardware")
 
 
 def ui_post(body):

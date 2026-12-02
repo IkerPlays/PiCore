@@ -1,0 +1,74 @@
+// Prueba de pantalla y tactil en un navegador de verdad: el analisis con numeros y el recorrido completo con toques en posiciones exactas.
+// Uso: node hw_smoke.js URL
+const { chromium } = require('playwright');
+const base = process.argv[2];
+const resultados = [];
+const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: extra || '' });
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1024, height: 600 } });
+  const errores = [];
+  page.on('pageerror', e => errores.push(e.message));
+  await page.goto(base + '/app?bare=1');
+  await page.waitForTimeout(1200);
+
+  // ---- 1) el analisis, con numeros (esquinas del 1024x600 y el centro)
+  const T = [[102, 90], [922, 90], [102, 510], [922, 510], [512, 300]];
+  const A = (f) => page.evaluate(([t, f]) => PCPIHwTest.analyze(t.map(([x, y]) => { const [mx, my] = ({ id: (a, b) => [a, b], dx: (a, b) => [a + 90, b + 5], ix: (a, b) => [1024 - a, b], iy: (a, b) => [a, 600 - b], r180: (a, b) => [1024 - a, 600 - b], sw: (a, b) => [b * 1024 / 600, a * 600 / 1024], esc: (a, b) => [a * 0.6, b * 0.6], ruido: (a, b) => [a + ((a * 7) % 200) - 100, b + ((b * 13) % 160) - 80] })[f](x, y); return { tx: x, ty: y, x: mx, y: my }; })), [T, f]);
+  const casos = { id: 'bien', dx: 'desplazado', ix: 'invertido-x', iy: 'invertido-y', r180: 'girado-180', sw: 'girado-90', esc: 'escala' };
+  for (const f of Object.keys(casos)) { const r = await A(f); check('analyze: ' + f + ' -> ' + casos[f], r.level === casos[f], JSON.stringify(r)); }
+  const bueno = await page.evaluate(() => PCPIHwTest.analyze([{ tx: 100, ty: 100, x: 112, y: 95 }, { tx: 900, ty: 100, x: 890, y: 108 }, { tx: 100, ty: 500, x: 93, y: 510 }, { tx: 900, ty: 500, x: 905, y: 492 }, { tx: 500, ty: 300, x: 505, y: 307 }]));
+  check('analyze: un dedo normal (errores de 10 px) es «bien»', bueno.level === 'bien' && bueno.ok, JSON.stringify(bueno));
+  const mezcla = await page.evaluate(() => PCPIHwTest.analyze([{ tx: 102, ty: 90, x: 105, y: 92 }, { tx: 922, ty: 90, x: 925, y: 92 }, { tx: 102, ty: 510, x: 922, y: 510 }, { tx: 922, ty: 510, x: 102, y: 510 }, { tx: 512, ty: 300, x: 512, y: 300 }]));
+  check('analyze: toques mezclados (unos bien, otros al reves) son «irregular», no una escala inventada', mezcla.level === 'irregular', JSON.stringify(mezcla));
+  check('analyze: con menos de 3 toques pide mas', (await page.evaluate(() => PCPIHwTest.analyze([{ tx: 1, ty: 1, x: 1, y: 1 }]))).level === 'pocos');
+
+  // ---- 2) el recorrido completo desde la hoja «Pantalla y sonido»
+  await page.click('#chip-bright');
+  await page.waitForSelector('#bpanel.on', { timeout: 3000 });
+  check('la hoja de brillo tiene «Probar pantalla y táctil»', await page.isVisible('#v-hw'));
+  await page.click('#v-hw');
+  await page.waitForSelector('#hwtest:not([hidden])', { timeout: 3000 });
+  const info = await page.textContent('#hw-info');
+  check('el menu da la resolucion de la ventana', /1024 × 600/.test(info), info);
+
+  const objetivos = async () => page.evaluate(() => [...document.querySelectorAll('#hwtest .hw-target')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
+  const recorrer = async (mover, desdeMenu = true) => {
+    if (desdeMenu) await page.click('#hw-touch');           // «Repetir» ya arranca la prueba sin pasar por el menu
+    await page.waitForSelector('#hwtest .hw-target', { timeout: 2000 });
+    const t = await objetivos();
+    for (const [x, y] of t) { const [mx, my] = mover(x, y); await page.mouse.click(mx, my); await page.waitForTimeout(40); }
+    await page.waitForSelector('#hw-result', { timeout: 2000 });
+    return [await page.getAttribute('#hw-result', 'data-level'), await page.textContent('#hw-verdict')];
+  };
+  let [lvl, txt] = await recorrer((x, y) => [x + 6, y - 4]);
+  check('tocando los puntos con 6 px de error: bien', lvl === 'bien', lvl + ' · ' + txt);
+  await page.click('#hw-again');
+  [lvl, txt] = await recorrer((x, y) => [1024 - x, y], false);
+  check('tocando el lado contrario en horizontal: eje horizontal invertido', lvl === 'invertido-x' && /horizontal/.test(txt), lvl + ' · ' + txt);
+  await page.click('#hw-again');
+  [lvl, txt] = await recorrer((x, y) => [x - 5, y + 60], false);
+  check('tocando 60 px mas abajo: desplazado hacia abajo', lvl === 'desplazado' && /hacia abajo/.test(txt), lvl + ' · ' + txt);
+  await page.click('#hw-back');
+  check('«Volver» enseña el menu', await page.isVisible('#hw-colors'));
+
+  // ---- 3) colores: 5 toques recorren rojo, verde, azul, blanco y negro y vuelven al menu
+  await page.click('#hw-colors');
+  const fondos = [];
+  for (let i = 0; i < 5; i++) { fondos.push(await page.evaluate(() => getComputedStyle(document.getElementById('hwtest')).backgroundColor)); await page.mouse.click(500, 300); await page.waitForTimeout(30); }
+  check('los colores salen en orden', fondos.join('|') === ['rgb(255, 0, 0)', 'rgb(0, 255, 0)', 'rgb(0, 0, 255)', 'rgb(255, 255, 255)', 'rgb(0, 0, 0)'].join('|'), fondos.join('|'));
+  check('tras el ultimo color vuelve al menu', await page.isVisible('#hw-touch'));
+
+  // ---- 4) cerrar, y por voz
+  await page.click('#hw-close');
+  check('«Cerrar» oculta la prueba', await page.evaluate(() => document.getElementById('hwtest').hidden));
+  await page.evaluate(() => window.PCPI_DEMO.say('prueba el tactil'));
+  check('por voz «prueba el táctil» abre la prueba', await page.waitForFunction(() => !document.getElementById('hwtest').hidden, null, { timeout: 5000 }).then(() => true).catch(() => false));
+  await page.evaluate(() => window.PCPI_DEMO.say('cierra esto'));
+  check('por voz «cierra esto» la cierra', await page.waitForFunction(() => document.getElementById('hwtest').hidden, null, { timeout: 5000 }).then(() => true).catch(() => false));
+  check('sin errores de JavaScript', errores.length === 0, errores.join(' | '));
+  await browser.close();
+  let mal = 0;
+  for (const r of resultados) { console.log((r.ok ? 'OK   ' : 'FALLO') + ' ' + r.nombre + (r.ok ? '' : '  [' + r.extra + ']')); if (!r.ok) mal++; }
+  process.exit(mal ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

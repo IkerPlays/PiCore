@@ -469,6 +469,11 @@ class IntentTest(unittest.TestCase):
         self.assertEqual(i.pick_bt_device(devs)["address"], "B")
         self.assertIsNone(i.pick_bt_device([], "connected"))
 
+    def test_prueba_de_pantalla_y_tactil_por_voz(self):
+        for frase in ("prueba la pantalla", "prueba el tactil", "comprueba el tactil", "abre la prueba de pantalla", "haz una prueba de colores"):
+            self.assertEqual(i.parse(frase).arg, ("open", "hardware"), frase)
+        self.assertNotEqual(i.parse("prueba el microfono").arg[0], "open")          # el microfono es otra prueba
+
     def test_abrir_y_cerrar_hojas(self):
         for frase, hoja in (("abre el tiempo", "tiempo"), ("abre los temporizadores", "temporizadores"), ("abre los ajustes", "sistema"), ("abre el wifi", "wifi"), ("abre musix", "musix")):
             self.assertEqual(i.parse(frase).arg, ("open", hoja), frase)

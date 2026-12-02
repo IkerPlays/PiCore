@@ -6,6 +6,13 @@
 
 
 
+## Prueba de pantalla y táctil (detecta el táctil invertido o desplazado)
+
+- Nueva pantalla completa en Casa → icono del sol → «Probar pantalla y táctil» (o por voz: «prueba el táctil», «prueba la pantalla», «prueba de colores»)
+- **Colores:** rojo, verde, azul, blanco y negro a pantalla completa, para ver puntos muertos o manchas
+- **Táctil:** hay que tocar cinco puntos (esquinas y centro). Con los toques se ajusta una recta por eje y se dice, en español, si va bien (error máximo de 48 px) o está **invertido en horizontal o en vertical, girado 180° o 90°, a otra escala o desplazado**, con cuántos píxeles; si los toques no siguen ningún patrón dice «irregular» en vez de inventar un diagnóstico. También cuenta los dedos a la vez
+- El cálculo (`PCPIHwTest.analyze`) es una función pura, probada con números y con un recorrido completo en el navegador con toques en posiciones exactas (bien, invertido, desplazado, colores, voz). Funciona también en el simulador. **Sin probar con una pantalla táctil real**
+
 ## `pcpi-doctor --report` con datos crudos del hardware
 
 - El informe incluye ahora la salida sin interpretar de `wpctl status`, `pcpi-sound devices`, `bluetoothctl show/devices`, `arecord -l`, `pcpi-bt status`, las cámaras y los nombres de los dispositivos de entrada. Así, si algo de audio o Bluetooth falla en la Pi real porque el formato de esas herramientas no es el que esperaba, se puede arreglar con datos reales

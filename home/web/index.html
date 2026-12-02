@@ -555,6 +555,7 @@
   <div class="sec" id="snd-h">Sonido</div>
   <div id="snd">
     <div class="bl"><button id="v-mute" aria-label="Silenciar" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg></button><input type="range" id="v-range" min="0" max="100" step="1" value="50" aria-label="Volumen"><output id="v-val">50%</output></div>
+    <div class="snd-actions" id="hw-row"><button id="v-hw"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> Probar pantalla y táctil</button></div>
     <div class="snd-actions"><button id="v-audio"><svg class="ic" aria-hidden="true"><use href="#i-bluetooth"/></svg> Salida, micrófono y Bluetooth</button></div>
     <div class="snd-actions"><button id="v-test"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Probar sonido</button><span id="vnote"></span></div>
   </div>
@@ -563,6 +564,7 @@
 <div id="switching"><div class="spin"></div><div id="sw-text">Cambiando de modo…</div></div>
 
 <script src="/static/osk.js"></script>
+<script src="/static/hwtest.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 /* iconos: simbolos SVG del sprite incrustado en la pagina (el servidor lo rellena al servir la pagina) */
@@ -756,6 +758,7 @@ const sendBt = body => post("/api/bt", body).catch(() => {});
 function openAudio() { refresh(); renderAudio(); $("scrim").classList.add("on"); $("apanel").classList.add("on"); }
 function closeAudio() { $("apanel").classList.remove("on"); if (!document.querySelector("#sheet.on,#bpanel.on,#tpanel.on,#wpanel.on,#cpanel.on,#spanel.on,#mxpanel.on")) $("scrim").classList.remove("on"); }
 $("v-audio").onclick = () => { closeBright(); openAudio(); };
+$("v-hw").onclick = () => { closeBright(); $("scrim").classList.remove("on"); PCPIHwTest.open(); };
 $("a-close").onclick = closeAudio;
 function devButton(d, kind) {
   const b = document.createElement("button"); b.type = "button"; b.className = "adev" + (d.default ? " on" : "");
@@ -1003,13 +1006,13 @@ function paintDebug(on) {
   b.textContent = "estado " + dbgMs + " ms · " + Math.round(performance.now() / 1000) + " s abierta";
 }
 let uiSeq = null;
-const UI_ABRIR = {tiempo: () => openWeather(), temporizadores: () => $("chip-timer").click(), sistema: () => openSystem(), wifi: () => openSheet(), musix: () => openMusix("home"), audio: () => openAudio(), calendario: () => { const c = $("cal"); if (c) c.click(); }};
+const UI_ABRIR = {tiempo: () => openWeather(), temporizadores: () => $("chip-timer").click(), sistema: () => openSystem(), wifi: () => openSheet(), musix: () => openMusix("home"), audio: () => openAudio(), hardware: () => PCPIHwTest.open(), calendario: () => { const c = $("cal"); if (c) c.click(); }};
 function paintUi(u) {                                                    // la voz abre o cierra hojas
   if (!u) return;
   if (uiSeq === null) { uiSeq = u.seq; return; }                         // la primera lectura no es una orden
   if (u.seq === uiSeq) return;
   uiSeq = u.seq;
-  if (u.cmd === "close") $("scrim").click();
+  if (u.cmd === "close") { $("scrim").click(); PCPIHwTest.close(); }
   else if (u.cmd === "open" && UI_ABRIR[u.arg]) { $("scrim").click(); setTimeout(UI_ABRIR[u.arg], 120); }
 }
 function paintMusic(m) {
@@ -1217,7 +1220,7 @@ function showSaver() {
   svClock(); box.classList.add("on"); svShowPhoto();
 }
 function hideSaver() { svLast = Date.now(); if (!svOn) return; svOn = false; clearTimeout(svTimer); $("saver").classList.remove("on"); setTimeout(() => { if (!svOn) $("saver").querySelectorAll(".ph").forEach(o => o.remove()); }, 1300); }
-function busyForSaver() { return camShown() || $("tring").classList.contains("on") || document.querySelector("#sheet.on,#bpanel.on, #apanel.on,#tpanel.on,#wpanel.on,#cpanel.on,#spanel.on,#mxpanel.on,#cityp.on,#php.on") || $("switching").classList.contains("on"); }
+function busyForSaver() { return camShown() || $("tring").classList.contains("on") || document.querySelector("#sheet.on,#bpanel.on, #apanel.on,#tpanel.on,#wpanel.on,#cpanel.on,#spanel.on,#mxpanel.on,#cityp.on,#php.on") || $("switching").classList.contains("on") || PCPIHwTest.isOpen(); }
 ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, e => { if (svOn) { e.preventDefault(); e.stopPropagation(); } hideSaver(); }, true));
 setInterval(() => {
   if (svOn) { svClock(); if (busyForSaver()) hideSaver(); return; }

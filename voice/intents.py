@@ -514,6 +514,8 @@ def parse(text):
         return Intent("bt", ("which_in" if has("microfono") else "which_out", None))
     if has("cierra esto", "cierra la hoja", "cierra la ventana", "cierra el panel", "cierra todo", "cierra eso", "quita esto"):
         return Intent("ui", ("close", None))
+    if has("prueba de pantalla", "prueba la pantalla", "prueba de la pantalla", "prueba el tactil", "prueba de tactil", "comprueba el tactil", "comprueba la pantalla", "probar el tactil", "probar la pantalla", "prueba de colores"):
+        return Intent("ui", ("open", "hardware"))
     m = re.match(r"^(?:abre|abreme|muestrame|ensename) (?:la hoja de |la pantalla de |el panel de )?(el tiempo|el pronostico|la prevision|los temporizadores|el temporizador|las alarmas|el sistema|los ajustes|la configuracion|el wifi|la wifi|wifi|wi fi|las redes|musix|la musica|el bluetooth|bluetooth|el audio|los auriculares)$", t)
     if m:
         k = m.group(1)

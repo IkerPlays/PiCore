@@ -239,7 +239,7 @@ def execute(cfg, intent):
                 api(cfg, "/api/ui", {"action": accion, **({"target": hoja} if hoja else {})})
             except urllib.error.URLError:
                 return "No he podido abrirlo"
-            nombres = {"tiempo": "el tiempo", "temporizadores": "los temporizadores", "sistema": "el sistema", "wifi": "el wifi", "musix": "Musix", "calendario": "el calendario", "audio": "el audio y el Bluetooth"}
+            nombres = {"tiempo": "el tiempo", "temporizadores": "los temporizadores", "sistema": "el sistema", "wifi": "el wifi", "musix": "Musix", "calendario": "el calendario", "audio": "el audio y el Bluetooth", "hardware": "la prueba de pantalla y táctil"}
             return "Cerrado" if accion == "close" else "Abro %s" % nombres[hoja]
         if n == "music_mode":
             kind, val = a

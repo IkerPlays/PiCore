@@ -42,7 +42,8 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 
 | # | Prueba | Cómo | Qué es éxito |
 |---|---|---|---|
-| 1 | Pantalla de Casa | Mirar y tocar | Reloj, tiempo y botones responden al tacto |
+| 1 | Pantalla y táctil | Casa → icono del sol → **Probar pantalla y táctil** (o di «prueba el táctil») | Los 5 colores salen limpios y el táctil dice «Bien: el tacto cae donde tocas». Si dice invertido, desplazado, girado o de otra escala, lo dice con palabras (y entonces cuéntamelo con el modelo de la pantalla) |
+| 1b | Pantalla de Casa | Mirar y tocar | Reloj, tiempo y botones responden al tacto |
 | 2 | Brillo | Icono del sol → deslizante | Cambia el brillo de verdad (si no, `pcpi-doctor` lo dice) |
 | 3 | Sonido | Icono del sol → **Probar sonido**, o `pcpi-setup sonido` para elegir la salida | Suenan dos tonos suaves por el altavoz o HDMI |
 | 4 | Modos | `pcpi-mode iker`, `pcpi-mode home` | Sale la pantalla de carga y cambia el modo |

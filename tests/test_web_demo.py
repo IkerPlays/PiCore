@@ -213,6 +213,22 @@ class BrowserTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
+class PruebaPantallaTactilTest(unittest.TestCase):
+    @unittest.skipUnless(node_env(), "hace falta node y playwright")
+    def test_la_prueba_detecta_tactil_invertido_desplazado_y_girado(self):
+        out = Path(tempfile.mkdtemp()) / "dist"
+        build_web_demo.build(out)
+        port = free_port()
+        srv = serve_web_demo.serve(out, port)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            r = subprocess.run(["node", str(ROOT / "tests" / "hw_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=120)
+        finally:
+            srv.shutdown()
+        print(r.stdout)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
 class AccesibilidadTest(unittest.TestCase):
     @unittest.skipUnless(node_env(), "hace falta node y playwright")
     def test_todo_control_visible_tiene_nombre(self):
