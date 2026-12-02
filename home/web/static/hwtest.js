@@ -130,6 +130,8 @@
       "#hwtest .hw-target.now{border-color:#7aa7ff;box-shadow:0 0 0 6px #7aa7ff33}#hwtest .hw-target.now::before,#hwtest .hw-target.now::after{background:#7aa7ff}" +
       "#hwtest .hw-target.done{border-color:#4ade80}#hwtest .hw-target.done::before,#hwtest .hw-target.done::after{background:#4ade80}" +
       "#hwtest .hw-dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f87171;pointer-events:none}" +
+      "#hwtest .hw-cells{position:absolute;inset:68px 0 0 0;display:grid;gap:3px;padding:3px;touch-action:none}#hwtest .hw-cell{background:#161a22;border-radius:6px;transition:background .15s}" +
+      "#hwtest .hw-cell.hit{background:#14532d}#hwtest .hw-cell.miss{background:#7f1d1d}#hwtest .hw-finish{right:112px}" +
       "#hwtest .hw-hud{position:absolute;left:14px;top:12px;font-size:15px;color:#9aa3b2;pointer-events:none}" +
       "#hwtest .hw-result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,88vw);background:#1a1d24;border:1px solid #2a2f39;border-radius:18px;padding:20px 22px;z-index:2}" +
       "#hwtest .hw-result p{margin:0 0 12px;font-size:18px;line-height:1.45}#hwtest .hw-result small{color:#9aa3b2;display:block;margin-bottom:14px;font-size:14px}" +
@@ -148,6 +150,7 @@
       el("div", { class: "hw-row" }, [
         el("button", { type: "button", id: "hw-colors", text: "Colores de pantalla" }),
         el("button", { type: "button", id: "hw-touch", text: "Probar el táctil" }),
+        el("button", { type: "button", id: "hw-grid", text: "Zonas muertas" }),
         el("button", { type: "button", id: "hw-close", text: "Cerrar" })
       ])
     ]);
@@ -161,7 +164,14 @@
       el("button", { type: "button", class: "hw-exit", id: "hw-touch-exit", text: "Salir" }),
       el("div", { class: "hw-hud", id: "hw-hud" })
     ]);
-    root.appendChild(menu); root.appendChild(col); root.appendChild(tch);
+    // zonas muertas: rejilla que se pone verde al tocar o arrastrar
+    var grd = el("div", { class: "hw-view", "data-v": "grid" }, [
+      el("div", { class: "hw-cells", id: "hw-cells" }),
+      el("button", { type: "button", class: "hw-exit", id: "hw-grid-exit", text: "Salir" }),
+      el("button", { type: "button", class: "hw-exit hw-finish", id: "hw-grid-done", text: "Terminar" }),
+      el("div", { class: "hw-hud", id: "hw-grid-hud" })
+    ]);
+    root.appendChild(menu); root.appendChild(col); root.appendChild(tch); root.appendChild(grd);
     document.body.appendChild(root);
 
     document.getElementById("hw-close").onclick = close;
@@ -174,6 +184,11 @@
     });
     document.getElementById("hw-touch").onclick = startTouch;
     document.getElementById("hw-touch-exit").onclick = function (e) { e.stopPropagation(); show("menu"); };
+    document.getElementById("hw-grid").onclick = startGrid;
+    document.getElementById("hw-grid-exit").onclick = function (e) { e.stopPropagation(); show("menu"); };
+    document.getElementById("hw-grid-done").onclick = function (e) { e.stopPropagation(); finishGrid(); };
+    grd.addEventListener("pointerdown", gridTouch);
+    grd.addEventListener("pointermove", function (e) { if (e.buttons || e.pointerType === "touch") gridTouch(e); });
     tch.addEventListener("pointerdown", onTouchDown);
     tch.addEventListener("pointerup", onFingerUp);
     tch.addEventListener("pointercancel", onFingerUp);
@@ -254,6 +269,55 @@
     card.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
     document.getElementById("hw-again").onclick = startTouch;
     document.getElementById("hw-back").onclick = function () { show("menu"); };
+  }
+
+  /* ---- zonas muertas: una rejilla de GRID_C x GRID_R celdas; cada celda se marca al tocarla o al pasar el dedo por encima ---- */
+  var GRID_C = 8, GRID_R = 5, grid = { cells: [], done: 0, finished: false };
+
+  function startGrid() {
+    show("grid");
+    var box = document.getElementById("hw-cells");
+    box.textContent = "";
+    box.style.gridTemplateColumns = "repeat(" + GRID_C + ",1fr)"; box.style.gridTemplateRows = "repeat(" + GRID_R + ",1fr)";
+    grid.cells = []; grid.done = 0; grid.finished = false;
+    var old = root.querySelector('[data-v="grid"] .hw-result'); if (old) old.remove();
+    for (var i = 0; i < GRID_C * GRID_R; i++) { var c = el("div", { class: "hw-cell", "data-i": String(i) }); box.appendChild(c); grid.cells.push({ node: c, hit: false }); }
+    gridHud();
+  }
+
+  function gridHud() {
+    document.getElementById("hw-grid-hud").textContent = "Toca o arrastra el dedo por toda la pantalla: " + grid.done + " de " + grid.cells.length + " zonas";
+  }
+
+  function gridTouch(e) {                 // la barra de arriba (68 px) es del HUD y los botones: la rejilla empieza debajo, asi ninguna celda queda tapada
+    if (grid.finished || !e.target || e.target.closest("button") || e.target.closest(".hw-result")) return;
+    var t = document.elementFromPoint(e.clientX, e.clientY);
+    var idx = t && t.classList && t.classList.contains("hw-cell") ? +t.getAttribute("data-i") : -1;
+    if (idx < 0 || grid.cells[idx].hit) return;
+    grid.cells[idx].hit = true; grid.cells[idx].node.classList.add("hit"); grid.done++;
+    gridHud();
+    if (grid.done === grid.cells.length) finishGrid();
+  }
+
+  function finishGrid() {
+    if (grid.finished) return;
+    grid.finished = true;
+    var missing = grid.cells.filter(function (c) { return !c.hit; });
+    missing.forEach(function (c) { c.node.classList.add("miss"); });
+    var ok = missing.length === 0;
+    var card = el("div", { class: "hw-result " + (ok ? "ok" : "bad"), id: "hw-grid-result", "data-missing": String(missing.length) }, [
+      el("p", { id: "hw-grid-verdict", text: ok ? "Toda la pantalla responde al tacto (" + grid.cells.length + " zonas)." : "Faltan " + missing.length + " de " + grid.cells.length + " zonas (en rojo): o no las tocaste, o esa parte del táctil no responde. Repite pasando el dedo despacio por ellas." }),
+      el("div", { class: "hw-row" }, [
+        el("button", { type: "button", id: "hw-grid-again", text: "Repetir" }),
+        el("button", { type: "button", id: "hw-grid-look", text: "Ver las zonas" }),
+        el("button", { type: "button", id: "hw-grid-back", text: "Volver" })
+      ])
+    ]);
+    root.querySelector('[data-v="grid"]').appendChild(card);
+    card.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    document.getElementById("hw-grid-look").onclick = function () { card.style.display = "none"; };     // para ver que celdas quedaron en rojo; «Salir» vuelve al menu
+    document.getElementById("hw-grid-again").onclick = startGrid;
+    document.getElementById("hw-grid-back").onclick = function () { show("menu"); };
   }
 
   function open() { build(); root.hidden = false; show("menu"); }

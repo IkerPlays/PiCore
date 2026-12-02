@@ -6,6 +6,11 @@
 
 
 
+## Prueba «Zonas muertas»
+
+- Tercera opción de la prueba de pantalla y táctil: una rejilla de 8 x 5 celdas que se ponen verdes al tocarlas o al arrastrar el dedo por encima (con el ratón también vale). Al terminar (o con «Terminar») dice cuántas zonas faltan y las marca en rojo; «Ver las zonas» oculta la tarjeta para verlas. La barra de arriba no se solapa con la rejilla, así que ninguna celda queda tapada por un botón
+- Probada en el navegador: tocar las 40, dejar 2 sin tocar, arrastrar por una fila (8 celdas). **Sin probar con una pantalla táctil real**
+
 ## Voz: «prueba el sonido» y «prueba izquierda y derecha»
 
 - Suenan los tonos de prueba (normal o estéreo) por la salida elegida. «Prueba el micrófono» sigue siendo otra orden. También en el simulador. Probado con un servidor simulado

@@ -42,7 +42,7 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 
 | # | Prueba | Cómo | Qué es éxito |
 |---|---|---|---|
-| 1 | Pantalla y táctil | Casa → icono del sol → **Probar pantalla y táctil** (o di «prueba el táctil») | Los 5 colores salen limpios y el táctil dice «Bien: el tacto cae donde tocas». Si dice invertido, desplazado, girado o de otra escala, lo dice con palabras (y entonces cuéntamelo con el modelo de la pantalla) |
+| 1 | Pantalla y táctil | Casa → icono del sol → **Probar pantalla y táctil** (o di «prueba el táctil») | Los 5 colores salen limpios, el táctil dice «Bien: el tacto cae donde tocas» y en «Zonas muertas» las 40 celdas se ponen verdes. Si dice invertido, desplazado, girado o de otra escala, lo dice con palabras (y entonces cuéntamelo con el modelo de la pantalla) |
 | 1b | Pantalla de Casa | Mirar y tocar | Reloj, tiempo y botones responden al tacto |
 | 2 | Brillo | Icono del sol → deslizante | Cambia el brillo de verdad (si no, `pcpi-doctor` lo dice) |
 | 3 | Sonido | Icono del sol → **Probar sonido**, o `pcpi-setup sonido` para elegir la salida; en *Audio y Bluetooth*, **Izquierda y derecha** | Suenan dos tonos suaves. En «izquierda y derecha» el grave sale solo por la izquierda y el agudo solo por la derecha (si están cambiados, el altavoz está cruzado) |

@@ -58,6 +58,32 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
   await page.click('#hw-back');
   check('«Volver» enseña el menu', await page.isVisible('#hw-colors'));
 
+  // ---- 2b) zonas muertas: tocar las 40 celdas -> «toda la pantalla responde»; dejar 2 sin tocar -> «faltan 2»
+  const centros = async () => page.evaluate(() => [...document.querySelectorAll('#hwtest .hw-cell')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
+  await page.click('#hw-grid');
+  await page.waitForSelector('#hwtest .hw-cell', { timeout: 2000 });
+  let celdas = await centros();
+  check('la rejilla tiene 8 x 5 zonas', celdas.length === 40, String(celdas.length));
+  for (const [x, y] of celdas) { await page.mouse.click(x, y); }
+  await page.waitForSelector('#hw-grid-result', { timeout: 2000 });
+  check('tocando todas: toda la pantalla responde', await page.getAttribute('#hw-grid-result', 'data-missing') === '0' && /Toda la pantalla responde/.test(await page.textContent('#hw-grid-verdict')), await page.textContent('#hw-grid-verdict'));
+  await page.click('#hw-grid-again');
+  celdas = await centros();
+  for (const [x, y] of celdas.slice(0, 38)) { await page.mouse.click(x, y); }
+  await page.click('#hw-grid-done');
+  await page.waitForSelector('#hw-grid-result', { timeout: 2000 });
+  check('dejando 2 sin tocar: dice que faltan 2 y las marca en rojo', await page.getAttribute('#hw-grid-result', 'data-missing') === '2' && (await page.locator('#hwtest .hw-cell.miss').count()) === 2, await page.textContent('#hw-grid-verdict'));
+  await page.click('#hw-grid-look');
+  check('«Ver las zonas» oculta la tarjeta para ver las celdas en rojo', !(await page.isVisible('#hw-grid-result')) && (await page.locator('#hwtest .hw-cell.miss').count()) === 2);
+  await page.click('#hw-grid-exit'); await page.click('#hw-grid');
+  // arrastrar el raton con el boton pulsado por encima de una fila tambien las marca
+  await page.mouse.move(5, 120); await page.mouse.down();
+  for (let x = 5; x < 1020; x += 20) await page.mouse.move(x, 120);
+  await page.mouse.up();
+  check('arrastrar por una fila marca sus 8 celdas', (await page.locator('#hwtest .hw-cell.hit').count()) === 8, String(await page.locator('#hwtest .hw-cell.hit').count()));
+  await page.click('#hw-grid-exit');
+  check('«Salir» de la rejilla vuelve al menu', await page.isVisible('#hw-colors'));
+
   // ---- 3) colores: 5 toques recorren rojo, verde, azul, blanco y negro y vuelven al menu
   await page.click('#hw-colors');
   const fondos = [];
