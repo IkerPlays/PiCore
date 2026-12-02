@@ -1156,6 +1156,12 @@ function renderSystem() {
     if (go) { const b = document.createElement("button"); b.textContent = go[0]; b.onclick = go[1]; d.append(b); }
     h.append(d);
   }
+  // pantalla tactil que nunca ha pasado la prueba (se anota al salir «Bien»): primer arranque
+  let probado = false; try { probado = localStorage.getItem("pcpi-hw-ok") === "1"; } catch (e) {}
+  if (!probado && (navigator.maxTouchPoints || 0) > 0) {
+    const d = document.createElement("div"); d.className = "hl info"; d.id = "hw-hint"; const t = document.createElement("span"); t.textContent = "Aún no has probado que el táctil acierte donde tocas."; d.append(t);
+    const b = document.createElement("button"); b.textContent = "Probar"; b.onclick = () => { closeSystem(); PCPIHwTest.open(); }; d.append(b); h.append(d);
+  }
 }
 let lastCpu = null, lastVersion = null;
 function pwrReset() { pwrAsk = null; clearTimeout(pwrTimer); for (const [id, t] of [["s-reboot", "Reiniciar"], ["s-off", "Apagar"]]) { $(id).textContent = t; $(id).classList.remove("sure"); } }

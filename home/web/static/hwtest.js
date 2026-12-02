@@ -256,6 +256,7 @@
 
   function finishTouch() {
     var r = analyze(state.samples), v = root.querySelector('[data-v="touch"]');
+    if (r.ok) { try { localStorage.setItem("pcpi-hw-ok", "1"); } catch (e) { /* sin almacenamiento: solo se vuelve a sugerir */ } }
     var card = el("div", { class: "hw-result " + (r.ok ? "ok" : "bad"), id: "hw-result", "data-level": r.level }, [
       el("p", { id: "hw-verdict", text: r.message }),
       r.matrix ? el("p", { id: "hw-fix", text: "Para corregirlo, en la terminal de la Pi:  pcpi-touch matriz " + r.matrix + "   (si ya habías aplicado una corrección antes: pcpi-touch sumar " + r.matrix + ")" }) : el("span", {}),

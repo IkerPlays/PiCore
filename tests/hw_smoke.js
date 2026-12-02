@@ -84,6 +84,23 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
   await page.click('#hw-grid-exit');
   check('«Salir» de la rejilla vuelve al menu', await page.isVisible('#hw-colors'));
 
+  // ---- 2c) primer arranque: en una pantalla tactil que no ha pasado la prueba, la hoja Sistema lo sugiere (y deja de hacerlo al salir «Bien»)
+  const ctxT = await browser.newContext({ viewport: { width: 1024, height: 600 }, hasTouch: true });
+  const pt = await ctxT.newPage();
+  await pt.goto(base + '/app?bare=1'); await pt.waitForTimeout(1200);
+  await pt.click('#chip-sys'); await pt.waitForTimeout(500);
+  check('en una pantalla tactil sin probar, Sistema sugiere la prueba', await pt.isVisible('#hw-hint'));
+  await pt.click('#hw-hint button');
+  await pt.waitForSelector('#hwtest:not([hidden])', { timeout: 3000 });
+  await pt.click('#hw-touch');
+  const tt = await pt.evaluate(() => [...document.querySelectorAll('#hwtest .hw-target')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
+  for (const [x, y] of tt) { await pt.mouse.click(x + 4, y + 3); await pt.waitForTimeout(40); }
+  await pt.waitForSelector('#hw-result[data-level="bien"]', { timeout: 3000 });
+  await pt.reload(); await pt.waitForTimeout(1200);
+  await pt.click('#chip-sys'); await pt.waitForTimeout(500);
+  check('tras pasar la prueba «Bien» ya no lo sugiere', !(await pt.isVisible('#hw-hint')));
+  await ctxT.close();
+
   // ---- 3) colores: 5 toques recorren rojo, verde, azul, blanco y negro y vuelven al menu
   await page.click('#hw-colors');
   const fondos = [];

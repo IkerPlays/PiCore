@@ -6,6 +6,10 @@
 
 
 
+## Primer arranque: la hoja Sistema sugiere probar el táctil
+
+- Si la pantalla es táctil (el navegador la detecta) y nunca ha salido «Bien» en la prueba de 5 puntos, la hoja Sistema enseña «Aún no has probado que el táctil acierte donde tocas» con un botón «Probar». Al salir «Bien» se anota en el navegador y deja de salir. No sale en pantallas sin táctil. Probado con un navegador táctil simulado
+
 ## Prueba «Zonas muertas»
 
 - Tercera opción de la prueba de pantalla y táctil: una rejilla de 8 x 5 celdas que se ponen verdes al tocarlas o al arrastrar el dedo por encima (con el ratón también vale). Al terminar (o con «Terminar») dice cuántas zonas faltan y las marca en rojo; «Ver las zonas» oculta la tarjeta para verlas. La barra de arriba no se solapa con la rejilla, así que ninguna celda queda tapada por un botón
