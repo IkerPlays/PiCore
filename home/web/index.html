@@ -1144,6 +1144,7 @@ function renderSystem() {
   stat(sy.disk ? sy.disk.free_gb + " GB" : "--", "libres en la tarjeta");
   stat(sy.mem_avail_mb != null ? sy.mem_avail_mb + " MB" : "--", "memoria libre");
   stat(lastCpu != null ? lastCpu + " °C" : "--", "temperatura");
+  if (typeof sy.input_volts === "number") stat(sy.input_volts.toFixed(2) + " V", "entrada de 5 V");
   stat(sy.update && sy.update.available ? "Sí" : "No", "actualización");
   const tz = sysInfo && sysInfo.tz ? " · " + sysInfo.tz + " " + new Date().toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"}) : "";
   $("s-ver").hidden = !lastVersion; $("s-ver").textContent = lastVersion ? "PiCore " + lastVersion + tz : "";

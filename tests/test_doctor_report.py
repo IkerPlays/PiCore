@@ -50,6 +50,21 @@ class InformeDeDoctor(unittest.TestCase):
         self.assertIn("USUARIO@EQUIPO", texto)
         self.assertIn("ILITEK ILITEK-TP", texto)
 
+    def doctor_con_voltaje(self, volts):
+        t = Path(tempfile.mkdtemp())
+        shims = t / "shims"
+        shims.mkdir()
+        f = shims / "vcgencmd"
+        f.write_text('#!/bin/sh\ncase "$1" in get_throttled) echo "throttled=0x0";; measure_temp) echo "temp=45.0\'C";; pmic_read_adc) echo "   EXT5V_V volt(24)=%sV"; echo "   3V3_SYS_V volt(20)=3.30000000V";; esac\n' % volts)
+        f.chmod(0o755)
+        env = dict(os.environ, HOME=str(t), PCPI_CONF=str(t / "pcpi.conf"), PCPI_PORT="1", PATH=str(shims) + os.pathsep + str(ROOT / "bin") + os.pathsep + os.environ["PATH"])
+        return subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
+
+    def test_el_voltaje_de_la_entrada_de_5v_se_valora(self):
+        self.assertIn("entrada de 5 V: 4.97800000 V", self.doctor_con_voltaje("4.97800000"))
+        self.assertIn("algo baja", self.doctor_con_voltaje("4.72000000"))
+        self.assertIn("muy baja", self.doctor_con_voltaje("4.50000000"))
+
     def doctor_con_camara(self, ffmpeg_sale_con):
         t = Path(tempfile.mkdtemp())
         shims = t / "shims"

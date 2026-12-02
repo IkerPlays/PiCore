@@ -32,6 +32,37 @@ def lv(st, **kw):
     return health.checks(kw.pop("st"), disk=kw["disk"], mem=kw["mem"], thr=kw["thr"])
 
 
+class VoltajeTest(unittest.TestCase):
+    """Tension de la entrada de 5 V (Pi 5: vcgencmd pmic_read_adc): lectura defensiva y avisos."""
+
+    @staticmethod
+    def corre(salida, code=0):
+        return lambda cmd, **kw: subprocess.CompletedProcess(cmd, code, stdout=salida, stderr="")
+
+    def test_reads_the_ext5v_line(self):
+        salida = "   3V7_WL_SW_A current(0)=0.00293000A\n  EXT5V_V volt(24)=4.97800000V\n   3V3_SYS_V volt(20)=3.30000000V\n"
+        self.assertEqual(health.input_volts(self.corre(salida)), 4.98)
+
+    def test_unreadable_output_is_none(self):
+        for malo in ("", "error", "EXT5V_V volt(24)=hola V", "EXT5V_V volt(24)=99.0V", "EXT5V_V volt(24)=0.5V"):
+            self.assertIsNone(health.input_volts(self.corre(malo)), malo)
+
+        def sin_vcgencmd(cmd, **kw):
+            raise FileNotFoundError
+        self.assertIsNone(health.input_volts(sin_vcgencmd))
+
+    def test_levels(self):
+        self.assertEqual([x["level"] for x in lv({"update": {"available": False}}, volts=None)], ["ok"])
+        for v, nivel in ((5.02, "ok"), (4.85, "ok"), (4.78, "warn"), (4.60, "bad")):
+            r = health.checks({"update": {"available": False}}, disk=OKD, mem=2000, thr=NOTHR, volts=v)
+            self.assertEqual(r[0]["level"], nivel, v)
+        r = health.checks({"update": {"available": False}, "input_volts": 4.5}, disk=OKD, mem=2000, thr=NOTHR)       # tambien desde el estado
+        self.assertEqual(r[0]["level"], "bad")
+        self.assertIn("4.50 V", r[0]["text"])
+        r = health.checks({"update": {"available": False}, "input_volts": True}, disk=OKD, mem=2000, thr=NOTHR)      # un booleano no es una tension
+        self.assertEqual([x["level"] for x in r], ["ok"])
+
+
 class ChecksTest(unittest.TestCase):
     def test_all_good(self):
         r = lv({"update": {"available": False}})

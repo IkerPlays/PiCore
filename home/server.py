@@ -1562,9 +1562,10 @@ def system_info(st):
             music_mb = sum(t["size"] for t in musix.list_tracks()) // 1_000_000
         except OSError:
             music_mb = 0
-        base = {**st, "update": health.update_state(), "music_mb": music_mb, "clock": health.clock_state()}
+        volts = health.input_volts()
+        base = {**st, "update": health.update_state(), "music_mb": music_mb, "clock": health.clock_state(), "input_volts": volts}
         return {"disk": health.disk_info(), "mem_avail_mb": health.mem_available_mb(), "update": base["update"], "tz": base["clock"].get("tz"),
-                "health": health.checks(base)}
+                "input_volts": volts, "health": health.checks(base)}
     return cached("system", 20, build)
 
 

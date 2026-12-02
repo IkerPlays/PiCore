@@ -85,6 +85,13 @@ if command -v vcgencmd >/dev/null; then
   if [ "$thr" = "0x0" ]; then ok "sin avisos de voltaje ni temperatura"
   else warn "vcgencmd get_throttled=$thr (voltaje bajo o limitacion por calor): usa la fuente oficial de 27 W y revisa el ventilador"; fi
   ok "$(vcgencmd measure_temp)"
+  # Pi 5: tension de la entrada de 5 V (si el firmware la da). Por debajo de ~4,8 V la fuente, el cable o la bateria se quedan justos
+  v5="$(vcgencmd pmic_read_adc 2>/dev/null | sed -n 's/.*EXT5V_V[^=]*=\([0-9.]*\)V.*/\1/p' | head -1)"
+  if [ -n "$v5" ]; then
+    if awk -v v="$v5" 'BEGIN{exit !(v < 4.65)}'; then bad "entrada de 5 V: $v5 V (muy baja): otro cable o una fuente/bateria de mas potencia (USB-C PD 27 W)"
+    elif awk -v v="$v5" 'BEGIN{exit !(v < 4.80)}'; then warn "entrada de 5 V: $v5 V (algo baja): si hay avisos de poca corriente, cambia el cable o la fuente"
+    else ok "entrada de 5 V: $v5 V"; fi
+  fi
 else warn "vcgencmd no existe (¿no es una Raspberry Pi?)"; fi
 
 echo "Reloj (la Pi 5 no tiene pila: sin internet tras un corte de luz la hora puede ser falsa)"

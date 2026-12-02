@@ -26,6 +26,20 @@ def throttled(run=subprocess.run):
     return {"now": [n for i, n in enumerate(names) if v >> i & 1], "past": [n for i, n in enumerate(names) if v >> (16 + i) & 1]}
 
 
+def input_volts(run=subprocess.run):
+    """Tension (V) de la entrada de 5 V de la Pi 5, de `vcgencmd pmic_read_adc` (linea «EXT5V_V volt(24)=4.97800000V»), o None si no se puede leer
+    (otras Pi, sin vcgencmd, formato distinto, valor absurdo)."""
+    try:
+        out = run(["vcgencmd", "pmic_read_adc"], capture_output=True, text=True, timeout=3).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    m = re.search(r"EXT5V_V[^=\n]*=\s*([0-9]+(?:\.[0-9]+)?)\s*V", out or "")
+    if not m:
+        return None
+    v = float(m.group(1))
+    return round(v, 2) if 3.0 <= v <= 6.5 else None
+
+
 def mem_available_mb(path="/proc/meminfo"):
     try:
         with open(path, encoding="utf-8") as f:
@@ -102,7 +116,10 @@ def update_run_state(run=None):
     return {"state": state, "tail": tail}
 
 
-def checks(status, disk=None, mem=None, thr=None):
+VOLT_WARN, VOLT_BAD = 4.80, 4.65        # la Pi 5 avisa de poca corriente por debajo de ~4,63 V
+
+
+def checks(status, disk=None, mem=None, thr=None, volts=None):
     """Lista [{level: ok|info|warn|bad, text}] con lo que merece tu atencion."""
     out = []
     d = disk if disk is not None else disk_info()
@@ -131,6 +148,12 @@ def checks(status, disk=None, mem=None, thr=None):
             out.append({"level": "warn", "text": "La Pi tuvo poca corriente desde que se encendió: revisa la fuente y el cable."})
         if "throttled" in tr["now"] or "temp_limit" in tr["now"]:
             out.append({"level": "warn", "text": "La Pi está yendo más lenta para no calentarse."})
+    v = volts if volts is not None else status.get("input_volts")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        if v < VOLT_BAD:
+            out.append({"level": "bad", "text": "La entrada de 5 V está en %.2f V: es muy poco. Prueba otro cable o una fuente / batería con más potencia (USB-C PD de 27 W)." % v})
+        elif v < VOLT_WARN:
+            out.append({"level": "warn", "text": "La entrada de 5 V está algo baja (%.2f V). Si ves avisos de poca corriente, cambia el cable o la fuente." % v})
     net = status.get("net") or {}
     if net.get("available"):
         if not net.get("name"):

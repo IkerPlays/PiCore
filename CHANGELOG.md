@@ -6,6 +6,11 @@
 
 
 
+## Tensión de entrada de 5 V (Pi 5)
+
+- La hoja Sistema enseña la entrada de 5 V (`vcgencmd pmic_read_adc`, línea `EXT5V_V`) y avisa en naranja por debajo de 4,80 V y en rojo por debajo de 4,65 V (la Pi 5 avisa de poca corriente cerca de 4,63 V). `pcpi-doctor` lo muestra también. Útil con tu batería o un cable dudoso
+- Lectura defensiva: si el firmware no da ese dato, o el formato es otro o el valor es absurdo, simplemente no sale nada. Probado con `vcgencmd` simulado; **no se ha comprobado con una Pi real** (el nombre de la línea es de la documentación)
+
 ## Prueba de pantalla y táctil (detecta el táctil invertido o desplazado)
 
 - Nueva pantalla completa en Casa → icono del sol → «Probar pantalla y táctil» (o por voz: «prueba el táctil», «prueba la pantalla», «prueba de colores»)
