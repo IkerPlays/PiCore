@@ -32,6 +32,13 @@ def mp3(d, name, size=5000):
 class LibraryTest(unittest.TestCase):
     def setUp(self):
         self.d = T / ("lib%s" % os.urandom(3).hex())
+        # estas pruebas no dependen del espacio REAL del disco donde se ejecutan (importar deja 300 MB libres): se finge un disco con sitio de sobra
+        from unittest import mock
+        import collections
+        Uso = collections.namedtuple("usage", "total used free")
+        p = mock.patch.object(musix.shutil, "disk_usage", lambda path: Uso(10 * 1024 ** 4, 0, 10 * 1024 ** 4))
+        p.start()
+        self.addCleanup(p.stop)
 
     def test_lists_only_real_audio_sorted_by_title(self):
         for n in ("b_cancion.mp3", "A canción.M4A", "c.ogg"):

@@ -140,7 +140,16 @@ class IntroSkipUiTest(unittest.TestCase):
             srv.wait(5)
 
 
+def poco_disco():
+    """True si el disco de la carpeta temporal no tiene margen (la descarga del intro 4 exige que sobren 200 MB y esta prueba corre el servidor en otro proceso)."""
+    try:
+        return shutil.disk_usage(tempfile.gettempdir()).free < 1024 ** 3
+    except OSError:
+        return False
+
+
 @unittest.skipUnless(node_env(), "hace falta node y playwright")
+@unittest.skipIf(poco_disco(), "el disco tiene menos de 1 GB libre: la descarga se negaria por falta de espacio (es su proteccion, no un fallo)")
 class DownloadUiTest(unittest.TestCase):
     """Primer encendido: el video del intro 4 se descarga con pantalla de progreso (servidor de archivos de mentira y lento)."""
 

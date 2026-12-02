@@ -6,6 +6,10 @@
 
 
 
+## Pruebas independientes del espacio libre del disco
+
+- Con el disco casi lleno fallaban 5 pruebas que en realidad comprobaban las protecciones de espacio del propio producto (Musix deja 300 MB libres al importar; la descarga del intro 4 exige 200 MB de margen). Las de Musix ahora fingen un disco con sitio; las 2 de descarga en navegador se saltan con un motivo claro si hay menos de 1 GB libre (corren el servidor en otro proceso)
+
 ## Test de la hoja Sistema independiente del disco real
 
 - `test_ui_smoke` esperaba a que el chip Sistema se pusiera rojo para saber que habían llegado los datos simulados; con el disco real casi lleno ya estaba rojo desde el principio y el test fallaba sin ser un fallo del producto. Ahora espera a los propios datos simulados (comprobado con el disco al 99 %)
