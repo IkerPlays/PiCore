@@ -225,9 +225,31 @@ def mic_test(seconds=3, device="default", run=subprocess.run):
     return {"ok": True, "peak": peak, "rms": rms, "level": level, "message": msg}
 
 
-def play_test(run=subprocess.run):
-    """Suena la prueba por el altavoz por defecto. True si algun reproductor lo hizo."""
-    wav = test_wav()
+def test_wav_lr():
+    """Prueba estereo: un tono grave (440 Hz) SOLO por la izquierda, una pausa y otro agudo (880 Hz) SOLO por la derecha (~1,6 s en total)."""
+    rate = 16000
+    frames = bytearray()
+
+    def tono(freq, lado):
+        n = int(rate * 0.5)
+        for i in range(n):
+            v = int(9000 * math.sin(2 * math.pi * freq * i / rate) * math.sin(math.pi * i / n))
+            frames.extend(struct.pack("<hh", v if lado == "i" else 0, v if lado == "d" else 0))
+    tono(440, "i")
+    frames.extend(bytes(int(rate * 0.3) * 4))
+    tono(880, "d")
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(frames))
+    return buf.getvalue()
+
+
+def play_test(run=subprocess.run, stereo=False):
+    """Suena la prueba por el altavoz por defecto. `stereo`: tono por la izquierda y luego por la derecha. True si algun reproductor lo hizo."""
+    wav = test_wav_lr() if stereo else test_wav()
     for cmd in (["aplay", "-q", "-t", "wav", "-"], ["paplay", "--file-format=wav", "/dev/stdin"], ["pw-play", "-"]):
         try:
             if run(cmd, input=wav, capture_output=True, timeout=10).returncode == 0:

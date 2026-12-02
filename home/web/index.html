@@ -448,7 +448,7 @@
   <h3>Audio y Bluetooth <button id="a-close" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></h3>
   <div class="sec" id="a-out-h">El sonido sale por</div>
   <div class="adevs" id="a-out" role="radiogroup" aria-label="Salida de sonido"></div>
-  <div class="snd-actions" id="a-test-row"><button id="a-test"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Probar sonido</button><span id="a-test-msg" aria-live="polite"></span></div>
+  <div class="snd-actions" id="a-test-row"><button id="a-test"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Probar sonido</button><button id="a-test-lr"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg> Izquierda y derecha</button><span id="a-test-msg" aria-live="polite"></span></div>
   <div class="sec" id="a-in-h">Micrófono</div>
   <div class="adevs" id="a-in" role="radiogroup" aria-label="Entrada de audio (micrófono)"></div>
   <div class="snd-actions" id="a-mic-row"><button id="a-mic"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Probar micrófono</button><span id="a-mic-msg" aria-live="polite"></span></div>
@@ -749,6 +749,7 @@ $("v-mute").onclick = () => {
   vUser = true; setTimeout(() => { vUser = false; }, 1800);                                                          // ...y un estado viejo del servidor no lo deshace
   sendAudio({action: mute ? "mute" : "unmute"});
 };
+$("a-test-lr").onclick = () => { sendAudio({action: "test_lr"}); $("a-test-msg").textContent = "Izquierda… y luego derecha"; setTimeout(() => { $("a-test-msg").textContent = ""; }, 2200); };
 $("a-test").onclick = () => { sendAudio({action: "test"}); $("a-test-msg").textContent = "Sonando…"; setTimeout(() => { $("a-test-msg").textContent = ""; }, 1800); };
 $("v-test").onclick = () => { sendAudio({action: "test"}); $("vnote").textContent = "Sonando…"; setTimeout(() => { $("vnote").textContent = ""; }, 1800); };
 

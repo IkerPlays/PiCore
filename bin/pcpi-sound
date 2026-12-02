@@ -5,6 +5,7 @@
   pcpi-sound volume 40       volumen al 40 %    (tambien +5 / -5 para subir o bajar)
   pcpi-sound mute | unmute | toggle
   pcpi-sound test            suena un par de tonos por el altavoz por defecto
+  pcpi-sound test-lr         un tono SOLO por la izquierda y luego otro SOLO por la derecha (comprueba que no estan cambiados)
   pcpi-sound devices         salidas y entradas de audio (incluye Bluetooth) en JSON
   pcpi-sound use-output 58   elige la salida (el numero sale de «devices»)
   pcpi-sound use-input 59    elige la entrada (microfono)
@@ -49,8 +50,8 @@ def main(argv):
             print(json.dumps(out, ensure_ascii=False))
             print(out["message"], file=sys.stderr)
             return 0 if out["ok"] and out["level"] != "silencio" else 1
-        elif cmd == "test":
-            ok = sound.play_test()
+        elif cmd in ("test", "test-lr"):
+            ok = sound.play_test(stereo=cmd == "test-lr")
             print("Sonando…" if ok else "No pude reproducir: ¿hay altavoz y aplay/paplay/pw-play?", file=sys.stdout if ok else sys.stderr)
             return 0 if ok else 1
         else:

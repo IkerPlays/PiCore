@@ -75,6 +75,8 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra }
   check('los botones de la hoja de audio se pueden tocar con el dedo (>= 40 px)', chicos.length === 0, chicos.join(', '));
   const sw = await c.evaluate(() => { const s = document.getElementById('a-bt-sw').getBoundingClientRect(); const f = document.elementFromPoint(s.left + s.width / 2, s.bottom + 5); return f && f.id; });
   check('el interruptor de Bluetooth responde al toque un poco fuera de su dibujo', sw === 'a-bt-sw', String(sw));
+  await c.click('#a-test-lr');
+  check('«Izquierda y derecha» avisa de lo que suena', await c.waitForFunction(() => document.getElementById('a-test-msg').textContent.startsWith('Izquierda'), null, { timeout: 3000 }).then(() => true).catch(() => false));
   await c.click('#a-test');
   check('«Probar sonido» de la hoja de audio dice que suena', await c.waitForFunction(() => document.getElementById('a-test-msg').textContent === 'Sonando…', null, { timeout: 3000 }).then(() => true).catch(() => false));
   await c.click('#a-mic');

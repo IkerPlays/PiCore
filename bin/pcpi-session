@@ -225,6 +225,7 @@ sync_audio() {
           [ "$a" = use-input ] && { systemctl --user restart pcpi-voice >/dev/null 2>&1 || true; }
           audio_refresh ;; esac ;;
       test) ( pcpi-sound test >/dev/null 2>&1 ) 9>&- & ;;
+      test-lr) ( pcpi-sound test-lr >/dev/null 2>&1 ) 9>&- & ;;
       mic-test)                                   # graba 3 s en segundo plano y deja el resultado en mic.json (una prueba a la vez)
         if [ ! -e "$RUN/mic.busy" ]; then
           : > "$RUN/mic.busy" 2>/dev/null || true

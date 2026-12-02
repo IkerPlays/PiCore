@@ -1532,6 +1532,8 @@ def audio_request(act, value=None):
         line = "%s %d" % (act.replace("_", "-"), int(value))
     elif act in ("mute", "unmute", "test"):
         line = act
+    elif act == "test_lr":
+        line = "test-lr"
     elif act == "mic_test":
         line = "mic-test"
     else:

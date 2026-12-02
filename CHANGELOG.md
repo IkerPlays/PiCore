@@ -6,6 +6,11 @@
 
 
 
+## Prueba de sonido izquierda/derecha
+
+- `pcpi-sound test-lr` y el botón «Izquierda y derecha» de la hoja Audio y Bluetooth: un tono grave (440 Hz) **solo por la izquierda** y luego uno agudo (880 Hz) **solo por la derecha**, para comprobar que los canales no están cambiados (altavoces HDMI, Bluetooth...). Petición `test-lr` de la lista cerrada. El simulador la reproduce con panorámica estéreo real de WebAudio
+- Los tests comprueban en el propio audio generado que cada tono sale solo por su canal. **Sin probar con altavoces reales**
+
 ## Las pruebas ya no llenan el disco
 
 - Encontré que la suite dejaba **miles de carpetas temporales** en `/tmp` (más de 20.000 en una sesión larga, decenas de GB): el emulador no borraba su carpeta de datos al pararlo con SIGTERM, y las pruebas de la demo no borraban sus copias con vídeos. Con el disco casi lleno, hasta `test_ui_smoke` falló (el aviso de «poco espacio» salió de verdad)

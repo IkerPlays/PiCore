@@ -116,6 +116,20 @@
 
   /* ---------------- «Probar sonido»: dos tonos (como pcpi-sound test) con el volumen de la demo ---------------- */
   let actx = null;
+  function beepLR() {                    // tono grave solo por la izquierda y luego agudo solo por la derecha (panoramica estereo de WebAudio)
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      if (S.audio.muted) { toast("Demo: el sonido esta silenciado"); return; }
+      const t0 = actx.currentTime + 0.02;
+      [[440, -1, 0], [880, 1, 0.8]].forEach(([f, pan, at]) => {
+        const o = actx.createOscillator(), g = actx.createGain(), p = actx.createStereoPanner ? actx.createStereoPanner() : null;
+        o.frequency.value = f; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(0.12 * (S.audio.volume / 100), t0 + at + 0.05); g.gain.linearRampToValueAtTime(0, t0 + at + 0.5);
+        if (p) { p.pan.value = pan; o.connect(g); g.connect(p); p.connect(actx.destination); } else { o.connect(g); g.connect(actx.destination); }
+        o.start(t0 + at); o.stop(t0 + at + 0.55);
+      });
+    } catch (e) {}
+  }
   function beep() {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -384,6 +398,7 @@
         S.audio.volume = Math.max(0, Math.min(100, /^[+-]/.test(v) ? S.audio.volume + parseInt(v, 10) : parseInt(v, 10)));
       } else if (body.action === "mute" || body.action === "unmute") S.audio.muted = body.action === "mute";
       else if (body.action === "test") beep();
+      else if (body.action === "test_lr") beepLR();
       else if (body.action === "mic_test") { S.mic = { at: Date.now() }; }
       else if (body.action === "use_output" || body.action === "use_input") {
         const lista = audioDevices()[body.action === "use_output" ? "outputs" : "inputs"];

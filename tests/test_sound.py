@@ -200,6 +200,31 @@ class ControlTest(unittest.TestCase):
             self.assertEqual((w.getnchannels(), w.getsampwidth(), w.getframerate()), (1, 2, 16000))
             self.assertTrue(0.5 < w.getnframes() / 16000 < 1.5)
 
+    def test_stereo_test_has_the_left_tone_only_left_and_the_right_tone_only_right(self):
+        import struct
+        with wave.open(io.BytesIO(sound.test_wav_lr())) as w:
+            self.assertEqual((w.getnchannels(), w.getsampwidth(), w.getframerate()), (2, 2, 16000))
+            data = w.readframes(w.getnframes())
+            n = w.getnframes()
+        muestras = struct.unpack("<%dh" % (2 * n), data)
+        izq, der = muestras[0::2], muestras[1::2]
+        mitad = n // 2
+        self.assertTrue(max(abs(v) for v in izq[:mitad - 2000]) > 1000, "el tono de la izquierda suena por la izquierda")
+        self.assertEqual(max(abs(v) for v in der[:mitad - 2000]), 0, "y NO suena por la derecha")
+        self.assertTrue(max(abs(v) for v in der[mitad + 2000:]) > 1000, "el de la derecha suena por la derecha")
+        self.assertEqual(max(abs(v) for v in izq[mitad + 2000:]), 0, "y NO por la izquierda")
+
+    def test_play_test_stereo_sends_the_stereo_wav(self):
+        enviados = []
+
+        def run(cmd, **kw):
+            enviados.append(kw.get("input"))
+            return subprocess.CompletedProcess(cmd, 0, stdout=b"", stderr=b"")
+        self.assertTrue(sound.play_test(run, stereo=True))
+        self.assertEqual(enviados[0], sound.test_wav_lr())
+        sound.play_test(run)
+        self.assertEqual(enviados[1], sound.test_wav())                    # la prueba normal sigue siendo la de siempre
+
     def test_play_test_tries_players_in_order(self):
         calls = []
         ok = sound.play_test(fake_run({"aplay": (1, ""), "paplay": (0, "")}, calls))
@@ -335,6 +360,8 @@ class ApiTest(unittest.TestCase):
         for act in ("mute", "unmute", "test"):
             self.assertEqual(self.post({"action": act}), 200)
             self.assertEqual(self.req_file().read_text().strip(), act)
+        self.assertEqual(self.post({"action": "test_lr"}), 200)
+        self.assertEqual(self.req_file().read_text().strip(), "test-lr")
         self.assertFalse((T / "run" / "audio.req.tmp").exists())
 
     def test_device_lists_are_sanitised_and_shown_in_status(self):
@@ -462,6 +489,14 @@ class SessionTest(unittest.TestCase):
         self.assertEqual((d["level"], d["state"]), ("bien", "done"))
         self.assertIn("arecord -q -D default -d 3", self.logtext())
         self.assertTrue(self.wait(lambda: not (self.run_dir / "mic.busy").exists()))
+
+    def test_stereo_test_request_plays_the_stereo_wav(self):
+        shim(self.shims, "aplay", 'echo played >> %s\ncat > %s\n' % (self.log, self.t / "played.wav"))
+        self.assertTrue(self.wait(lambda: (self.run_dir / "audio.json").exists()))
+        (self.run_dir / "audio").write_text("test-lr\n")
+        self.assertTrue(self.wait(lambda: (self.t / "played.wav").exists() and (self.t / "played.wav").stat().st_size > 1000), self.logtext())
+        with wave.open(str(self.t / "played.wav")) as w:
+            self.assertEqual(w.getnchannels(), 2)
 
     def test_dangerous_requests_are_ignored(self):
         for line in ("volume 30; touch %s" % (self.t / "pwned"), "volume $(touch %s)" % (self.t / "pwned"), "volume 1000", "format", "volume"):
