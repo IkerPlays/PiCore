@@ -469,6 +469,12 @@ class IntentTest(unittest.TestCase):
         self.assertEqual(i.pick_bt_device(devs)["address"], "B")
         self.assertIsNone(i.pick_bt_device([], "connected"))
 
+    def test_tamano_de_la_interfaz_por_voz(self):
+        for frase, arg in (("haz la letra mas grande", "+10"), ("la interfaz mas pequena", "-10"), ("agranda la pantalla", "+10"), ("pon el tamano normal", "100")):
+            r = i.parse(frase)
+            self.assertEqual((r.name, r.arg), ("ui_scale", arg), frase)
+        self.assertEqual(i.parse("sube el brillo").name, "brightness")            # no se confunde con el brillo
+
     def test_prueba_de_pantalla_y_tactil_por_voz(self):
         for frase in ("prueba la pantalla", "prueba el tactil", "comprueba el tactil", "abre la prueba de pantalla", "haz una prueba de colores"):
             self.assertEqual(i.parse(frase).arg, ("open", "hardware"), frase)

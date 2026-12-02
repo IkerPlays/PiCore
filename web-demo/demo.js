@@ -570,6 +570,12 @@
     if (!t) return "Dime algo, por ejemplo: qué hora es";
     if (has("cierra esto", "cierra la hoja", "cierra la ventana", "cierra el panel", "cierra todo", "cierra eso", "quita esto")) { S.ui = { seq: S.ui.seq + 1, cmd: "close", arg: null }; return "Cerrado"; }
     if (has("prueba de pantalla", "prueba la pantalla", "prueba de la pantalla", "prueba el tactil", "prueba de tactil", "comprueba el tactil", "comprueba la pantalla", "probar el tactil", "probar la pantalla", "prueba de colores")) { S.ui = { seq: S.ui.seq + 1, cmd: "open", arg: "hardware" }; return "Abro la prueba de pantalla y táctil"; }
+    if ((has("letra", "interfaz", "pantalla") && has("mas grande", "mas pequena", "mas pequeno", "mas chica", "mas chico", "agranda", "achica", "mas grandes")) || has("hazlo mas grande", "hazlo mas pequeno", "tamano normal", "tamano por defecto")) {
+      const P = Object.assign({ screensaver: true, idle_minutes: 5, night_from: 22, night_to: 7, night_level: 40, ui_scale: 100 }, LS.get("prefs", {})), cur = P.ui_scale;
+      const nuevo = has("normal", "por defecto") ? 100 : Math.max(80, Math.min(130, cur + (has("mas grande", "agranda", "mas grandes") ? 10 : -10)));
+      if (nuevo === cur && !has("normal", "por defecto")) return cur >= 130 ? "Ya está al máximo" : "Ya está al mínimo";
+      P.ui_scale = nuevo; LS.set("prefs", P); return "Tamaño de la interfaz al " + nuevo + " por ciento (en la demo no cambia nada: es para la Pi)";
+    }
     const ho = /^(?:abre|abreme|muestrame|ensename) (?:la hoja de |la pantalla de |el panel de )?(el tiempo|el pronostico|la prevision|los temporizadores|el temporizador|las alarmas|el sistema|los ajustes|la configuracion|el wifi|la wifi|wifi|wi fi|las redes|musix|la musica|el bluetooth|bluetooth|el audio|los auriculares)$/.exec(t);
     if (ho) {
       const k = ho[1], hoja = ["el tiempo", "el pronostico", "la prevision"].includes(k) ? "tiempo" : ["los temporizadores", "el temporizador", "las alarmas"].includes(k) ? "temporizadores" : ["el sistema", "los ajustes", "la configuracion"].includes(k) ? "sistema" : (k.includes("wi") || k === "las redes") ? "wifi" : ["el bluetooth", "bluetooth", "el audio", "los auriculares"].includes(k) ? "audio" : "musix";

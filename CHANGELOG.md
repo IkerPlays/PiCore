@@ -6,6 +6,10 @@
 
 
 
+## Voz: tamaño de la interfaz
+
+- «haz la letra más grande», «la interfaz más pequeña», «agranda la pantalla», «tamaño normal»: sube o baja 10 puntos (80–130 %) y avisa de que la pantalla se recarga. Dice «Ya está al máximo/mínimo» sin escribir nada. También en el simulador. Probado con un servidor simulado
+
 ## Tensión de entrada de 5 V (Pi 5)
 
 - La hoja Sistema enseña la entrada de 5 V (`vcgencmd pmic_read_adc`, línea `EXT5V_V`) y avisa en naranja por debajo de 4,80 V y en rojo por debajo de 4,65 V (la Pi 5 avisa de poca corriente cerca de 4,63 V). `pcpi-doctor` lo muestra también. Útil con tu batería o un cable dudoso

@@ -193,6 +193,7 @@ class ExecuteApiIntentsTest(unittest.TestCase):
         import http.server
         self.notes, self.tracks = [], []
         self.posts, self.status = [], {"display": {"level": 60}, "motion": {"available": True}}
+        self.prefs = {"ui_scale": 100}
         outer = self
 
         class H(http.server.BaseHTTPRequestHandler):
@@ -209,8 +210,10 @@ class ExecuteApiIntentsTest(unittest.TestCase):
 
             def do_POST(self):
                 n = int(self.headers["Content-Length"])
-                outer.posts.append((self.path, json.loads(self.rfile.read(n)), self.headers.get("X-PCPI")))
-                self.send_response(200); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"{}")
+                body = json.loads(self.rfile.read(n))
+                outer.posts.append((self.path, body, self.headers.get("X-PCPI")))
+                resp = json.dumps({"prefs": outer.prefs}).encode() if self.path == "/api/settings" and body.get("action") == "prefs_get" else b"{}"
+                self.send_response(200); self.send_header("Content-Length", str(len(resp))); self.end_headers(); self.wfile.write(resp)
 
             def log_message(self, *a):
                 pass
@@ -278,6 +281,18 @@ class ExecuteApiIntentsTest(unittest.TestCase):
         self.srv.shutdown(); self.srv.server_close()
         self.assertEqual(assistant.voice_mic_test(self.cfg, sleep=lambda s: None), "No he podido probar el micrófono")
         self.srv = type("X", (), {"shutdown": lambda self: None})()          # tearDown vuelve a llamar a shutdown
+
+    def test_ui_scale_by_voice(self):
+        self.prefs = {"ui_scale": 100}
+        self.assertIn("110 por ciento", assistant.execute(self.cfg, ("ui_scale", "+10")))
+        self.assertEqual(self.posts[-1][:2], ("/api/settings", {"action": "pref_set", "key": "ui_scale", "value": 110}))
+        self.prefs["ui_scale"] = 130
+        n = len([p for p in self.posts if p[1].get("action") == "pref_set"])
+        self.assertEqual(assistant.execute(self.cfg, ("ui_scale", "+10")), "Ya está al máximo")
+        self.assertEqual(len([p for p in self.posts if p[1].get("action") == "pref_set"]), n)      # no escribe nada si no cambia
+        self.prefs["ui_scale"] = 80
+        self.assertEqual(assistant.execute(self.cfg, ("ui_scale", "-10")), "Ya está al mínimo")
+        self.assertIn("100 por ciento", assistant.execute(self.cfg, ("ui_scale", "100")))
 
     def test_extend_timer_by_voice(self):
         self.assertEqual(assistant.execute(self.cfg, ("timer_extend", 300)), "Añadido 5 minutos al temporizador")

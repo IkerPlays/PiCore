@@ -568,6 +568,10 @@ def parse(text):
             return Intent("screensaver", False)
         if has("activa", "enciende", "pon", "conecta", "con "):
             return Intent("screensaver", True)
+    if (has("letra", "interfaz", "pantalla") and has("mas grande", "mas pequena", "mas pequeno", "mas chica", "mas chico", "agranda", "achica", "mas grandes")) or has("hazlo mas grande", "hazlo mas pequeno", "tamano normal", "tamano por defecto"):
+        if has("normal", "por defecto"):
+            return Intent("ui_scale", "100")
+        return Intent("ui_scale", "+10" if has("mas grande", "agranda", "mas grandes") else "-10")
     if has("brillo"):
         if has("automatic", "auto "):
             return Intent("brightness", "auto")

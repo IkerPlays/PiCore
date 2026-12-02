@@ -261,6 +261,17 @@ def execute(cfg, intent):
                 return "No he podido poner esa canción"
         if n == "volume":
             return "Hecho" if set_volume(a) else "No he podido cambiar el volumen"
+        if n == "ui_scale":
+            try:
+                prefs = api(cfg, "/api/settings", {"action": "prefs_get"})["prefs"]
+                cur = int(prefs.get("ui_scale", 100))
+                new = max(80, min(130, cur + int(a))) if a[0] in "+-" else int(a)
+                if new == cur and a[0] in "+-":
+                    return "Ya está al máximo" if new >= 130 else "Ya está al mínimo"
+                api(cfg, "/api/settings", {"action": "pref_set", "key": "ui_scale", "value": new})
+            except (urllib.error.URLError, ValueError, KeyError, OSError):
+                return "No he podido cambiar el tamaño"
+            return "Tamaño de la interfaz al %d por ciento. La pantalla se recarga en unos segundos" % new
         if n == "brightness":
             if a == "auto":
                 api(cfg, "/api/display", {"auto": True})
