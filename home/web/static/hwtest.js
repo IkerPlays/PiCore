@@ -15,10 +15,48 @@
   function corr(a, b) { var d = Math.sqrt(cov(a, a) * cov(b, b)); return d > 1e-9 ? cov(a, b) / d : 0; }
   function round(v) { return Math.round(v); }
 
+  /* Matriz de calibracion de libinput (LIBINPUT_CALIBRATION_MATRIX = "a b c d e f", en coordenadas normalizadas 0..1) que CORRIGE el tactil:
+     se ajusta por minimos cuadrados el mapa afin que hizo el tactil (punto -> toque) y se devuelve su inversa. Se comprueba que, aplicada a lo tocado,
+     deja todos los puntos a menos de TOL px; si no, no se propone nada (los toques no seguian un patron). Los valores cercanos a -1, 0 o 1 se redondean a ellos. */
+  function solve3(A, b) {
+    var M = [[A[0][0], A[0][1], A[0][2], b[0]], [A[1][0], A[1][1], A[1][2], b[1]], [A[2][0], A[2][1], A[2][2], b[2]]];
+    for (var c = 0; c < 3; c++) {
+      var p = c;
+      for (var r = c + 1; r < 3; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (Math.abs(M[p][c]) < 1e-12) return null;
+      var t = M[c]; M[c] = M[p]; M[p] = t;
+      for (var r2 = 0; r2 < 3; r2++) if (r2 !== c) { var f = M[r2][c] / M[c][c]; for (var k = c; k < 4; k++) M[r2][k] -= f * M[c][k]; }
+    }
+    return [M[0][3] / M[0][0], M[1][3] / M[1][1], M[2][3] / M[2][2]];
+  }
+  function snap(v, tol) { var t = [-1, 0, 1]; for (var i = 0; i < t.length; i++) if (Math.abs(v - t[i]) < tol) return t[i]; return Math.round(v * 1000) / 1000; }
+  function suggestMatrix(samples, w, h) {
+    if (!samples || samples.length < 4 || !(w > 0) || !(h > 0)) return null;
+    var X = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bx = [0, 0, 0], by = [0, 0, 0];
+    samples.forEach(function (s) {
+      var row = [s.tx / w, s.ty / h, 1], mx = s.x / w, my = s.y / h;
+      for (var i = 0; i < 3; i++) { for (var j = 0; j < 3; j++) X[i][j] += row[i] * row[j]; bx[i] += row[i] * mx; by[i] += row[i] * my; }
+    });
+    var px = solve3(X, bx), py = solve3(X, by);
+    if (!px || !py) return null;
+    var a = px[0], b = px[1], c = px[2], d = py[0], e = py[1], f = py[2], det = a * e - b * d;
+    if (Math.abs(det) < 0.05) return null;
+    var inv = [e / det, -b / det, (b * f - c * e) / det, -d / det, a / det, (c * d - a * f) / det].map(function (v, i) { return snap(v, i === 2 || i === 5 ? 0.005 : 0.08); });   // el giro/espejo se redondea a -1, 0, 1; el desplazamiento casi no
+    // comprobacion: aplicada a lo tocado, los puntos tienen que quedar donde estaban
+    var worst = 0;
+    samples.forEach(function (s) {
+      var u = s.x / w, v = s.y / h, ux = inv[0] * u + inv[1] * v + inv[2], vy = inv[3] * u + inv[4] * v + inv[5];
+      worst = Math.max(worst, Math.hypot(ux * w - s.tx, vy * h - s.ty));
+    });
+    if (worst > TOL) return null;
+    return inv.map(function (n) { return String(Math.round(n * 1000) / 1000); }).join(" ");
+  }
+
   /* samples: [{tx, ty, x, y}] = donde estaba el punto (tx, ty) y donde llego el toque (x, y), en px.
      Devuelve {level, ok, message, errMean, errMax, dx, dy, ax, ay}.
      level: bien | desplazado | invertido-x | invertido-y | girado-180 | girado-90 | escala | irregular | pocos */
-  function analyze(samples) {
+  function analyze(samples, w, h) {
+    w = w || window.innerWidth; h = h || window.innerHeight;
     var n = samples ? samples.length : 0;
     if (n < 3) return { level: "pocos", ok: false, message: "Faltan toques: hacen falta los 5 puntos.", errMean: 0, errMax: 0, dx: 0, dy: 0, ax: 1, ay: 1 };
     var tx = [], ty = [], mx = [], my = [], errs = [];
@@ -34,6 +72,7 @@
       return out;
     }
     out.ok = false;
+    out.matrix = suggestMatrix(samples, w, h);
     // ejes cambiados: la X del toque sigue a la Y del punto (pantalla girada 90 grados)
     if (Math.abs(corr(mx, ty)) > 0.8 && Math.abs(corr(mx, tx)) < 0.5 && Math.abs(corr(my, tx)) > 0.8 && Math.abs(corr(my, ty)) < 0.5) {
       out.level = "girado-90";
@@ -94,7 +133,7 @@
       "#hwtest .hw-hud{position:absolute;left:14px;top:12px;font-size:15px;color:#9aa3b2;pointer-events:none}" +
       "#hwtest .hw-result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,88vw);background:#1a1d24;border:1px solid #2a2f39;border-radius:18px;padding:20px 22px;z-index:2}" +
       "#hwtest .hw-result p{margin:0 0 12px;font-size:18px;line-height:1.45}#hwtest .hw-result small{color:#9aa3b2;display:block;margin-bottom:14px;font-size:14px}" +
-      "#hwtest .hw-result.ok p{color:#4ade80}#hwtest .hw-result.bad p{color:#fbbf24}";
+      "#hwtest .hw-result.ok p{color:#4ade80}#hwtest .hw-result.bad p{color:#fbbf24}#hwtest .hw-result p#hw-fix{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#9aa3b2;word-break:break-all}";
     document.head.appendChild(s);
   }
 
@@ -204,6 +243,7 @@
     var r = analyze(state.samples), v = root.querySelector('[data-v="touch"]');
     var card = el("div", { class: "hw-result " + (r.ok ? "ok" : "bad"), id: "hw-result", "data-level": r.level }, [
       el("p", { id: "hw-verdict", text: r.message }),
+      r.matrix ? el("p", { id: "hw-fix", text: "Para corregirlo, en la terminal de la Pi:  pcpi-touch matriz " + r.matrix }) : el("span", {}),
       el("small", { text: "Error medio " + r.errMean + " px · máximo " + r.errMax + " px · multitáctil: hasta " + state.maxFingers + " dedo" + (state.maxFingers === 1 ? "" : "s") + " (toca con varios dedos a la vez para probarlo)." }),
       el("div", { class: "hw-row" }, [
         el("button", { type: "button", id: "hw-again", text: "Repetir" }),
@@ -220,5 +260,5 @@
   function close() { if (root) { root.hidden = true; } }
   function isOpen() { return !!root && !root.hidden; }
 
-  window.PCPIHwTest = { open: open, close: close, isOpen: isOpen, analyze: analyze, TOL: TOL };
+  window.PCPIHwTest = { open: open, close: close, isOpen: isOpen, analyze: analyze, suggestMatrix: suggestMatrix, TOL: TOL };
 })();

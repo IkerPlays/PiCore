@@ -16,7 +16,12 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
   const T = [[102, 90], [922, 90], [102, 510], [922, 510], [512, 300]];
   const A = (f) => page.evaluate(([t, f]) => PCPIHwTest.analyze(t.map(([x, y]) => { const [mx, my] = ({ id: (a, b) => [a, b], dx: (a, b) => [a + 90, b + 5], ix: (a, b) => [1024 - a, b], iy: (a, b) => [a, 600 - b], r180: (a, b) => [1024 - a, 600 - b], sw: (a, b) => [b * 1024 / 600, a * 600 / 1024], esc: (a, b) => [a * 0.6, b * 0.6], ruido: (a, b) => [a + ((a * 7) % 200) - 100, b + ((b * 13) % 160) - 80] })[f](x, y); return { tx: x, ty: y, x: mx, y: my }; })), [T, f]);
   const casos = { id: 'bien', dx: 'desplazado', ix: 'invertido-x', iy: 'invertido-y', r180: 'girado-180', sw: 'girado-90', esc: 'escala' };
-  for (const f of Object.keys(casos)) { const r = await A(f); check('analyze: ' + f + ' -> ' + casos[f], r.level === casos[f], JSON.stringify(r)); }
+  const matrices = { id: undefined, dx: '1 0 -0.088 0 1 -0.008', ix: '-1 0 1 0 1 0', iy: '1 0 0 0 -1 1', r180: '-1 0 1 0 -1 1', sw: '0 1 0 1 0 0', esc: '1.667 0 0 0 1.667 0' };
+  for (const f of Object.keys(casos)) {
+    const r = await A(f);
+    check('analyze: ' + f + ' -> ' + casos[f], r.level === casos[f], JSON.stringify(r));
+    check('analyze: ' + f + ' propone la matriz que lo corrige', r.matrix === matrices[f], String(r.matrix));
+  }
   const bueno = await page.evaluate(() => PCPIHwTest.analyze([{ tx: 100, ty: 100, x: 112, y: 95 }, { tx: 900, ty: 100, x: 890, y: 108 }, { tx: 100, ty: 500, x: 93, y: 510 }, { tx: 900, ty: 500, x: 905, y: 492 }, { tx: 500, ty: 300, x: 505, y: 307 }]));
   check('analyze: un dedo normal (errores de 10 px) es «bien»', bueno.level === 'bien' && bueno.ok, JSON.stringify(bueno));
   const mezcla = await page.evaluate(() => PCPIHwTest.analyze([{ tx: 102, ty: 90, x: 105, y: 92 }, { tx: 922, ty: 90, x: 925, y: 92 }, { tx: 102, ty: 510, x: 922, y: 510 }, { tx: 922, ty: 510, x: 102, y: 510 }, { tx: 512, ty: 300, x: 512, y: 300 }]));
@@ -46,6 +51,7 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
   await page.click('#hw-again');
   [lvl, txt] = await recorrer((x, y) => [1024 - x, y], false);
   check('tocando el lado contrario en horizontal: eje horizontal invertido', lvl === 'invertido-x' && /horizontal/.test(txt), lvl + ' · ' + txt);
+  check('y enseña el comando con la matriz que lo arregla', (await page.textContent('#hw-fix')).includes('pcpi-touch matriz -1 0 1 0 1 0'), await page.textContent('#hw-fix'));
   await page.click('#hw-again');
   [lvl, txt] = await recorrer((x, y) => [x - 5, y + 60], false);
   check('tocando 60 px mas abajo: desplazado hacia abajo', lvl === 'desplazado' && /hacia abajo/.test(txt), lvl + ' · ' + txt);

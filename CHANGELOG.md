@@ -6,6 +6,12 @@
 
 
 
+## `pcpi-touch`: arregla un táctil invertido o desplazado
+
+- La prueba de pantalla y táctil calcula, además del diagnóstico, la **matriz de calibración** que lo corrige (ajuste afín por mínimos cuadrados, inversa, redondeada a -1/0/1 y comprobada: aplicada a lo tocado, deja los 5 puntos a menos de 48 px; si no, no propone nada) y la enseña como comando: `pcpi-touch matriz "-1 0 1 0 1 0"`
+- Nuevo `pcpi-touch` (`lista`, `matriz`, `normal`): guarda `LIBINPUT_CALIBRATION_MATRIX` en `/etc/udev/rules.d/99-pcpi-touch.rules` para tu pantalla táctil (con sudo si hace falta) y recarga udev; hay que reiniciar. La matriz y el nombre se validan (nada de comillas ni saltos de línea en la regla). `uninstall.sh` la borra
+- Probado con las seis deformaciones (invertido en X, en Y, 180°, ejes cambiados, escala, desplazamiento) y con udev y sudo simulados. **Sin probar con una pantalla táctil real**: es la técnica estándar de libinput, pero la regla (`ATTRS{name}`) y el reinicio no los he podido ver funcionar
+
 ## Voz: tamaño de la interfaz
 
 - «haz la letra más grande», «la interfaz más pequeña», «agranda la pantalla», «tamaño normal»: sube o baja 10 puntos (80–130 %) y avisa de que la pantalla se recarga. Dice «Ya está al máximo/mínimo» sin escribir nada. También en el simulador. Probado con un servidor simulado
