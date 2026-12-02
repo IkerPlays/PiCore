@@ -9,6 +9,7 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
   const page = await browser.newPage({ viewport: { width: 1024, height: 600 } });
   const errores = [];
   page.on('pageerror', e => errores.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });            // incluye los bloqueos de la politica CSP
   await page.goto(base + '/app?bare=1');
   await page.waitForTimeout(1200);
 
@@ -115,7 +116,7 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
   check('por voz «prueba el táctil» abre la prueba', await page.waitForFunction(() => !document.getElementById('hwtest').hidden, null, { timeout: 5000 }).then(() => true).catch(() => false));
   await page.evaluate(() => window.PCPI_DEMO.say('cierra esto'));
   check('por voz «cierra esto» la cierra', await page.waitForFunction(() => document.getElementById('hwtest').hidden, null, { timeout: 5000 }).then(() => true).catch(() => false));
-  check('sin errores de JavaScript', errores.length === 0, errores.join(' | '));
+  check('sin errores de JavaScript ni de CSP en la consola', errores.length === 0, errores.join(' | '));
   await browser.close();
   let mal = 0;
   for (const r of resultados) { console.log((r.ok ? 'OK   ' : 'FALLO') + ' ' + r.nombre + (r.ok ? '' : '  [' + r.extra + ']')); if (!r.ok) mal++; }
