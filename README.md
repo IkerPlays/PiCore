@@ -95,6 +95,8 @@ También hay un icono **«PiCore · Elegir modo»** en el menú de aplicaciones,
 - **Calendario** de solo lectura (`.ics` de Google/Apple), **tiempo** por horas y próximos días con aviso de lluvia, **salvapantallas** con tus fotos, **temporizadores y alarmas** por voz que persisten tras reiniciar.
 - **Voz sin nube**: Whisper (modelo descargado al instalar) y palabra de activación dedicada. **IA local opcional** (`./install.sh --ai`: Ollama + Qwen, con datos reales de la Pi; ver el [tutorial 7.6](docs/TUTORIAL.md#76-ia-local-con-ollama--qwen-opcional) para lo que cabe de verdad).
 - **Modo Iker**: buscar en las notas, **etiquetas** (`#compra`), **fijar** y **duplicar** notas, **exportar a PDF**, **marcadores** de webs, copias automáticas y exportar a USB. Por voz: «toma nota…», «lee mi última nota» y «añade leche a la lista de la compra».
+- **Audio y Bluetooth**: auriculares, altavoces y micrófono desde la pantalla o por voz, con pruebas de sonido (izquierda/derecha) y de micrófono.
+- **Primer día con la Pi**: «Probar pantalla y táctil» (colores, táctil invertido/desplazado con el comando `pcpi-touch` que lo corrige, zonas muertas), tamaño de la interfaz ajustable, `pcpi-doctor --report` con datos crudos y la lista [PRIMER_DIA](docs/PRIMER_DIA.md).
 - **Autorreparación**: si Chromium se cae o se queda en blanco, se relanza solo por la pantalla de Carga.
 
 ## Pantallas de Inicio y de Carga

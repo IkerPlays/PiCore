@@ -22,6 +22,11 @@ El detalle paso a paso, con fechas, está en el [registro de cambios](../CHANGEL
 
 ## Pantalla táctil
 
+- **Probar pantalla y táctil** (Casa → icono del sol, o «prueba el táctil»): cinco colores a pantalla completa, un test de 5 puntos que dice si el táctil está **invertido, girado, desplazado o a otra escala** (y da el comando `pcpi-touch matriz "…"` que lo corrige) y una rejilla de **zonas muertas**.
+- **Tamaño de la interfaz** (80–130 %) en Preferencias, o por voz («haz la letra más grande»).
+- La **hoja Sistema** enseña la entrada de 5 V de la Pi 5 y avisa si la fuente o la batería se quedan justas.
+- `pcpi-doctor` detecta la pantalla táctil y saca un fotograma de la cámara; `pcpi-doctor --report` incluye datos crudos para depurar.
+
 - Botones y zonas de toque de al menos ~40–44 px en la barra de Casa, los interruptores, la hoja de audio y la barra de Iker (antes algunos medían 21–34 px). Hay pruebas automáticas que lo vigilan.
 - La carga ya no tiene el efecto «x2»: la barra sigue la carga real de 0 a 100 %.
 - Nueva lista para el día que llegue la Pi: [PRIMER_DIA.md](PRIMER_DIA.md).
