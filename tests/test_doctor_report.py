@@ -80,7 +80,8 @@ class InformeDeDoctor(unittest.TestCase):
         salida = subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
         ultima = [l for l in salida.splitlines() if l.strip()][-1]
         self.assertRegex(ultima, r"(\d+ error\(es\) y \d+ aviso\(s\))|(hay \d+ aviso\(s\))|Todo correcto")
-        n_malos = len(re.findall(r"✘", salida))
+        previas = [l for l in salida.splitlines() if l.strip()][:-1]                       # sin la frase final, que tambien lleva «✘»
+        n_malos = len([l for l in previas if re.match(r"\s*(\x1b\[[0-9;]*m)?✘", l)])               # las lineas empiezan con el color
         if "error(es)" in ultima:
             self.assertIn("%d error(es)" % n_malos, ultima)                                 # el numero del final coincide con los ✘ de arriba
 
