@@ -321,8 +321,19 @@
     document.getElementById("hw-grid-back").onclick = function () { show("menu"); };
   }
 
-  function open() { build(); root.hidden = false; show("menu"); }
-  function close() { if (root) { root.hidden = true; } }
+  var before = null;                       // lo que tenia el foco antes de abrir la prueba (se devuelve al cerrar)
+  function open() {
+    build();
+    before = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+    root.hidden = false; show("menu");
+    var b = document.getElementById("hw-colors"); if (b) b.focus();
+  }
+  function close() {
+    if (!root) return;
+    root.hidden = true;
+    if (before && document.contains(before) && typeof before.focus === "function") { try { before.focus(); } catch (e) { /* el elemento ya no admite foco */ } }
+    before = null;
+  }
   function isOpen() { return !!root && !root.hidden; }
 
   window.PCPIHwTest = { open: open, close: close, isOpen: isOpen, analyze: analyze, suggestMatrix: suggestMatrix, TOL: TOL };

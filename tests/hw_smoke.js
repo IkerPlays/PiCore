@@ -35,6 +35,7 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
   check('la hoja de brillo tiene «Probar pantalla y táctil»', await page.isVisible('#v-hw'));
   await page.click('#v-hw');
   await page.waitForSelector('#hwtest:not([hidden])', { timeout: 3000 });
+  check('al abrir la prueba el foco va a su primer boton', await page.evaluate(() => document.activeElement && document.activeElement.id === 'hw-colors'));
   const info = await page.textContent('#hw-info');
   check('el menu da la resolucion de la ventana', /1024 × 600/.test(info), info);
 
@@ -111,6 +112,7 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
 
   // ---- 4) cerrar, y por voz
   await page.click('#hw-close');
+  check('al cerrar, el foco vuelve a donde estaba (el boton que la abrio)', await page.evaluate(() => document.activeElement && document.activeElement.id === 'v-hw'));
   check('«Cerrar» oculta la prueba', await page.evaluate(() => document.getElementById('hwtest').hidden));
   await page.evaluate(() => window.PCPI_DEMO.say('prueba el tactil'));
   check('por voz «prueba el táctil» abre la prueba', await page.waitForFunction(() => !document.getElementById('hwtest').hidden, null, { timeout: 5000 }).then(() => true).catch(() => false));
