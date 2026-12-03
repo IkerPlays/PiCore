@@ -6,6 +6,10 @@
 
 
 
+## Web: pregunta frecuente sobre el táctil y el tamaño
+
+- La sección de preguntas de la página de inicio explica qué hacer si el táctil acierta en otro sitio o la pantalla se ve pequeña (prueba de pantalla, `pcpi-touch`, tamaño de la interfaz)
+
 ## Voz: «qué voltaje recibe la Pi»
 
 - Dice la tensión de la entrada de 5 V de la Pi 5 y si está bien, algo baja (< 4,80 V) o muy baja (< 4,65 V); en otras Pi dice que no puede leerla. Útil con una batería. También en el simulador
