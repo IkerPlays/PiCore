@@ -10,6 +10,10 @@
 
 - La sección de preguntas de la página de inicio explica qué hacer si el táctil acierta en otro sitio o la pantalla se ve pequeña (prueba de pantalla, `pcpi-touch`, tamaño de la interfaz)
 
+## Modo Dev: atajos para las herramientas nuevas
+
+- Botones táctiles para `pcpi-sound devices`, `pcpi-sound mic-test`, `pcpi-bt status`, `pcpi-touch lista`, `pcpi-config check` y `pcpi-doctor --report`, para lanzarlos desde la pantalla sin teclado
+
 ## Voz: «qué voltaje recibe la Pi»
 
 - Dice la tensión de la entrada de 5 V de la Pi 5 y si está bien, algo baja (< 4,80 V) o muy baja (< 4,65 V); en otras Pi dice que no puede leerla. Útil con una batería. También en el simulador
