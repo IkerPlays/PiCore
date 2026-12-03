@@ -6,6 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "voice"))
 import intents as i  # noqa: E402
 
+ROOT_DOCS = Path(__file__).resolve().parent.parent / "docs"
+
 WAKES = ["oye pi", "hey pi", "oye casa"]
 
 
@@ -468,6 +470,18 @@ class IntentTest(unittest.TestCase):
         self.assertEqual(i.pick_bt_device(devs, "connected")["address"], "A")
         self.assertEqual(i.pick_bt_device(devs)["address"], "B")
         self.assertIsNone(i.pick_bt_device([], "connected"))
+
+    def test_el_interprete_no_se_rompe_con_frases_raras(self):
+        """Mezclas al azar de palabras de las propias ordenes (y basura): `parse` devuelve una orden o None, nunca lanza una excepcion."""
+        import random
+        import re as _re
+        texto = (ROOT_DOCS / "TUTORIAL.md").read_text(encoding="utf-8")
+        palabras = sorted(set(_re.findall(r"[a-záéíóúñ]{2,}", " ".join(_re.findall(r"«([^»]+)»", texto)).lower()))) + ["", "123", "ñ", "¿", "!", "a" * 400, "0", "-5", "mil", "cien"]
+        azar = random.Random(20261203)
+        for _ in range(4000):
+            frase = " ".join(azar.choice(palabras) for _ in range(azar.randint(0, 8)))
+            r = i.parse(frase)
+            self.assertTrue(r is None or isinstance(r, i.Intent), frase)
 
     def test_tension_de_entrada_por_voz(self):
         for frase in ("que voltaje recibe la pi", "cuantos voltios tiene la entrada", "como esta la fuente de alimentacion", "que tension llega a la pi"):
