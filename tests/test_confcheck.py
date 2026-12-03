@@ -45,6 +45,15 @@ class CheckTest(unittest.TestCase):
         self.assertIn("repetida", textos)
         self.assertIn("línea no entendida", textos)
 
+    def test_never_raises_with_garbage(self):
+        import random
+        azar = random.Random(7)
+        trozos = ["[", "]", "[ui]", "[boot]", "scale", "=", ":", "#", ";", " ", "\t", "ñ", "\x00", "valor", "[[x]]", "= =", "a" * 300, "\r"]
+        for _ in range(2000):
+            texto = "\n".join("".join(azar.choice(trozos) for _ in range(azar.randint(0, 6))) for _ in range(azar.randint(0, 8)))
+            r = confcheck.check(texto, EJEMPLO)
+            self.assertIsInstance(r, list, repr(texto))
+
     def test_comments_blank_lines_and_inline_comments_are_fine(self):
         self.assertEqual(confcheck.check("# comentario\n\n; otro\n[ui]\nscale = 120   # mas grande\n", EJEMPLO), [])
 
