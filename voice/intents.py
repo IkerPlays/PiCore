@@ -305,6 +305,8 @@ def parse(text):
         return Intent("sys_info", "mem")
     if has("temperatura de la pi", "temperatura tiene la pi", "temperatura tiene el procesador", "temperatura del procesador", "temperatura de la cpu", "calor tiene la pi", "esta caliente la pi", "como esta la pi", "estado de la pi"):
         return Intent("sys_info", "temp" if not has("como esta", "estado") else "all")
+    if has("voltaje", "voltios", "tension") and has("pi", "fuente", "entrada", "alimentacion", "bateria") or has("la fuente de alimentacion", "la alimentacion de la pi"):
+        return Intent("sys_info", "volts")
     if has("que puedes hacer", "que sabes hacer", "ayuda", "que te puedo pedir", "que comandos"):
         return Intent("help", None)
     m = re.search(r"cuantos dias tiene (?:el mes de |el mes |)(\w+)", t)
@@ -811,6 +813,12 @@ def say_system(kind, st):
         parts.append("Hay %d megas de memoria libres" % mem if isinstance(mem, (int, float)) else "No sé cuánta memoria hay libre")
     if kind in ("temp", "all"):
         parts.append("El procesador está a %d grados" % round(temp) if isinstance(temp, (int, float)) else "No puedo leer la temperatura")
+    if kind == "volts":
+        v = sysd.get("input_volts")
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            juicio = "Está muy baja" if v < 4.65 else "Está algo baja" if v < 4.8 else "Está bien"
+            return "La entrada de cinco voltios está a %s voltios. %s" % (("%.2f" % v).replace(".", " coma "), juicio)
+        return "No puedo leer la tensión de entrada (solo la Raspberry Pi 5 la da)"
     return ". ".join(parts)
 
 

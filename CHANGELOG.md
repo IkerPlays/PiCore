@@ -6,6 +6,10 @@
 
 
 
+## Voz: «qué voltaje recibe la Pi»
+
+- Dice la tensión de la entrada de 5 V de la Pi 5 y si está bien, algo baja (< 4,80 V) o muy baja (< 4,65 V); en otras Pi dice que no puede leerla. Útil con una batería. También en el simulador
+
 ## `pcpi-config check`: avisa de errores en pcpi.conf
 
 - PiCore ignoraba en silencio lo que no conocía (un `idle_minutess` o un `[wether]` no daban error: no hacían nada). `pcpi-config check` compara tu `pcpi.conf` con `config/pcpi.conf.example` (también con lo comentado) y avisa de claves y secciones desconocidas con «¿Quisiste decir...?», líneas sin `=`, claves fuera de sección, repetidas y ajustes que ya no se usan (`fake_loading`, `fake_seconds`, `skip_button`, de la carga x2 que se quitó). `pcpi-doctor` lo ejecuta

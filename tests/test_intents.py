@@ -469,6 +469,17 @@ class IntentTest(unittest.TestCase):
         self.assertEqual(i.pick_bt_device(devs)["address"], "B")
         self.assertIsNone(i.pick_bt_device([], "connected"))
 
+    def test_tension_de_entrada_por_voz(self):
+        for frase in ("que voltaje recibe la pi", "cuantos voltios tiene la entrada", "como esta la fuente de alimentacion", "que tension llega a la pi"):
+            r = i.parse(frase)
+            self.assertEqual((r.name, r.arg), ("sys_info", "volts"), frase)
+        self.assertEqual(i.parse("como esta la pi").arg, "all")                           # lo de siempre sigue igual
+        st = {"system": {"input_volts": 4.98}}
+        self.assertEqual(i.say_system("volts", st), "La entrada de cinco voltios está a 4 coma 98 voltios. Está bien")
+        self.assertIn("algo baja", i.say_system("volts", {"system": {"input_volts": 4.7}}))
+        self.assertIn("muy baja", i.say_system("volts", {"system": {"input_volts": 4.4}}))
+        self.assertIn("solo la Raspberry Pi 5", i.say_system("volts", {"system": {}}))
+
     def test_prueba_de_sonido_por_voz(self):
         for frase, arg in (("prueba el sonido", "normal"), ("prueba los altavoces", "normal"), ("comprueba el audio", "normal"),
                            ("prueba izquierda y derecha", "lr"), ("prueba los dos altavoces", "lr"), ("haz una prueba de sonido estereo", "lr")):
