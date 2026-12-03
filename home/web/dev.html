@@ -20,7 +20,7 @@
   nav.tabs button.on { background:var(--bg); border-color:var(--acc); color:var(--acc); }
   main { display:flex; flex-direction:column; min-height:0; }
   section { display:none; flex:1; min-height:0; padding:12px; flex-direction:column; gap:10px; } section.on { display:flex; }
-  #quick { display:flex; flex-wrap:wrap; gap:6px; } #quick button { font-size:13px; padding:5px 10px; min-height:38px; font-family:ui-monospace,Menlo,monospace; }
+  #quick { display:flex; flex-wrap:wrap; gap:6px; max-height:98px; overflow-y:auto; -webkit-overflow-scrolling:touch; }   /* dos filas visibles; el resto se desliza: asi la consola conserva sitio para el resultado */ #quick button { font-size:13px; padding:5px 10px; min-height:38px; font-family:ui-monospace,Menlo,monospace; }
   #out, #apiout, #chatlog { flex:1; min-height:0; overflow:auto; background:#05070a; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:13px/1.45 ui-monospace,Menlo,Consolas,monospace; white-space:pre-wrap; word-break:break-word; }
   .cmd { color:var(--acc); } .err { color:var(--bad); } .okc { color:var(--ok); } .dim { color:var(--dim); }
   #line { display:flex; gap:8px; align-items:center; } #line span { color:var(--ok); font-family:ui-monospace,monospace; }
