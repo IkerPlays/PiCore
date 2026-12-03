@@ -121,7 +121,7 @@ La palabra, el umbral y el micro se cambian en `[voice]` de `/etc/pcpi/pcpi.conf
 
 ## Estado y honestidad
 
-**Más de 590 tests** (`make test`, unos 7 minutos con los de navegador). Qué cubren:
+**Casi 900 tests** (`make test` o `python tools/run_tests.py`, unos 10 minutos con los de navegador; usan su propia carpeta temporal y la borran al acabar). Qué cubren:
 
 - **Instalador y desinstalador ejecutados de verdad** en un árbol alternativo, con `apt`, `systemctl`, `sudo`... de mentira que anotan lo que se les pide: rutas, permisos, idempotencia (no pisa tu configuración ni tu modo) y orden de las llamadas.
 - **Todos los scripts de `bin/`**, incluido el vigilante de modos con un Chromium de mentira.

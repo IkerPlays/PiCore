@@ -60,7 +60,7 @@ La lista completa está en el [tutorial](TUTORIAL.md#qué-puedes-pedir). La pala
 
 ## Calidad
 
-- Más de 660 tests, incluida la comprobación de que el JavaScript de todas las páginas es válido y una tabla de frases de voz para detectar solapes.
+- Casi 900 tests, incluida la comprobación de que el JavaScript de todas las páginas es válido y una tabla de frases de voz para detectar solapes.
 - `make rapido` (≈3 min) para comprobar sin abrir el navegador.
 
 ## Efectos y web
