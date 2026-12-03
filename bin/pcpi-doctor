@@ -32,9 +32,9 @@ if [ "${1:-}" = "--report" ]; then
   exit 0
 fi
 ok()   { printf '  \033[32m✔\033[0m %s\n' "$*"; }
-warn() { printf '  \033[33m!\033[0m %s\n' "$*"; WARN=1; }
-bad()  { printf '  \033[31m✘\033[0m %s\n' "$*"; BAD=1; }
-WARN=0; BAD=0
+warn() { printf '  \033[33m!\033[0m %s\n' "$*"; WARN=1; NWARN=$((NWARN + 1)); }
+bad()  { printf '  \033[31m✘\033[0m %s\n' "$*"; BAD=1; NBAD=$((NBAD + 1)); }
+WARN=0; BAD=0; NWARN=0; NBAD=0
 
 [ -r /opt/pcpi/VERSION ] && echo "PiCore $(cat /opt/pcpi/VERSION)"
 echo "Modo y servidor"
@@ -236,5 +236,5 @@ if systemctl list-unit-files pcpi-stats.service >/dev/null 2>&1 && systemctl cat
 fi
 
 echo
-[ $BAD = 1 ] && { echo "Hay errores (✘)."; exit 1; }
-[ $WARN = 1 ] && echo "Todo lo esencial va; hay avisos (!)." || echo "Todo correcto."
+[ $BAD = 1 ] && { echo "Hay errores (✘): $NBAD error(es) y $NWARN aviso(s). Arregla primero los ✘."; exit 1; }
+[ $WARN = 1 ] && echo "Todo lo esencial va; hay $NWARN aviso(s) (!)." || echo "Todo correcto."
