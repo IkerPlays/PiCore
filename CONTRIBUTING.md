@@ -13,7 +13,8 @@ Solo hace falta Python 3 (sin dependencias para el servidor). Para las pruebas d
 
 ```bash
 npm install -g playwright && playwright install chromium    # opcional: sin esto, esas pruebas se omiten
-make test        # todas las pruebas (unos 8 minutos con las de navegador)
+make test        # todas las pruebas (unos 10 minutos con las de navegador). Usa tools/run_tests.py: su propia carpeta temporal, que borra al acabar (en Windows: python tools\run_tests.py)
+python3 tools/run_tests.py tests.test_bt tests.test_sound   # solo algunos modulos, con la misma limpieza
 make rapido      # las que no abren navegador (unos 3 minutos)
 make capturas    # regenera las capturas de la web y la documentación (Playwright y Pillow)
 make lint        # shell y Python (con pyflakes si lo tienes: pip install pyflakes)
