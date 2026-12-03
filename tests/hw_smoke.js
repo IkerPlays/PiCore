@@ -60,6 +60,22 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
   await page.click('#hw-back');
   check('«Volver» enseña el menu', await page.isVisible('#hw-colors'));
 
+  // ---- 2a) fuera de la Pi (p. ej. el portatil con Windows) el consejo es otro
+  for (const [ua, esperado, noEsperado] of [['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36', /Windows/, /pcpi-touch matriz[^\n]*$/m], ['Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 Chrome/120 Safari/537.36', /pcpi-touch matriz -1 0 1 0 1 0/, /Windows/]]) {
+    const cx = await browser.newContext({ viewport: { width: 1024, height: 600 }, userAgent: ua });
+    const pw = await cx.newPage();
+    await pw.goto(base + '/app?bare=1'); await pw.waitForTimeout(1000);
+    await pw.evaluate(() => PCPIHwTest.open()); await pw.click('#hw-touch');
+    const tw = await pw.evaluate(() => [...document.querySelectorAll('#hwtest .hw-target')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
+    for (const [x, y] of tw) { await pw.mouse.click(1024 - x, y); await pw.waitForTimeout(30); }
+    await pw.waitForSelector('#hw-fix', { timeout: 3000 });
+    const consejo = await pw.textContent('#hw-fix');
+    check('consejo segun el sistema (' + ua.slice(13, 30) + '): ' + esperado, esperado.test(consejo), consejo);
+    if (/Windows/.test(ua)) check('en Windows no manda a la terminal de la Pi sin aclarar que es para la Pi', /otro sistema, no en la Pi/.test(consejo), consejo);
+    else check('en la Pi no habla de Windows', !noEsperado.test(consejo), consejo);
+    await cx.close();
+  }
+
   // ---- 2b) zonas muertas: tocar las 40 celdas -> «toda la pantalla responde»; dejar 2 sin tocar -> «faltan 2»
   const centros = async () => page.evaluate(() => [...document.querySelectorAll('#hwtest .hw-cell')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }));
   await page.click('#hw-grid');

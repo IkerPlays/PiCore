@@ -10,6 +10,10 @@
 
 - La sección de preguntas de la página de inicio explica qué hacer si el táctil acierta en otro sitio o la pantalla se ve pequeña (prueba de pantalla, `pcpi-touch`, tamaño de la interfaz)
 
+## La prueba táctil da el consejo según el sistema
+
+- Probando en el portátil con Windows (o Mac/Android/ChromeOS), la prueba ya no manda a `pcpi-touch` sin más: dice que estás en otro sistema y que allí se corrige en su configuración (en Windows: Configuración → Sistema → Pantalla / «Calibrar la pantalla para entrada táctil», y asignar el táctil a la pantalla correcta si hay varias), y añade el comando de la Pi por si lo necesitas después. En la Pi, igual que antes. Si los toques no siguen patrón, aconseja repetir con calma. Probado con dos navegadores simulados (Windows y Linux/ARM)
+
 ## Modo Dev: atajos para las herramientas nuevas
 
 - Botones táctiles para `pcpi-sound devices`, `pcpi-sound mic-test`, `pcpi-bt status`, `pcpi-touch lista`, `pcpi-config check` y `pcpi-doctor --report`, para lanzarlos desde la pantalla sin teclado

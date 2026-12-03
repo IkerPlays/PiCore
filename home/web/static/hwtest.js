@@ -254,12 +254,21 @@
 
   function onFingerUp() { state.fingers = Math.max(0, state.fingers - 1); hud(); }
 
+  /* Que hacer para corregirlo: en la Pi, pcpi-touch; si se esta probando en otro sistema (p. ej. el portatil con Windows), ese sistema tiene su propia calibracion. */
+  function fixText(r) {
+    var ua = navigator.userAgent || "", otro = /Windows|Macintosh|Android|iPhone|iPad|CrOS/.test(ua);
+    var pi = r.matrix ? "En la terminal de la Pi:  pcpi-touch matriz " + r.matrix + "   (si ya habías aplicado una corrección antes: pcpi-touch sumar " + r.matrix + ")" : "";
+    if (!otro) return r.matrix ? "Para corregirlo, " + pi.charAt(0).toLowerCase() + pi.slice(1) : "Repite la prueba con calma; si sigue igual, pasa «Zonas muertas» y mira pcpi-doctor.";
+    var sis = /Windows/.test(ua) ? "en Windows se corrige en Configuración → Sistema → Pantalla (o «Calibrar la pantalla para entrada táctil»; con varias pantallas, asigna el táctil a la correcta)" : "ese sistema tiene su propia calibración del táctil";
+    return "Estás probando en otro sistema, no en la Pi: " + sis + "." + (r.matrix ? " " + pi : "");
+  }
+
   function finishTouch() {
     var r = analyze(state.samples), v = root.querySelector('[data-v="touch"]');
     if (r.ok) { try { localStorage.setItem("pcpi-hw-ok", "1"); } catch (e) { /* sin almacenamiento: solo se vuelve a sugerir */ } }
     var card = el("div", { class: "hw-result " + (r.ok ? "ok" : "bad"), id: "hw-result", "data-level": r.level }, [
       el("p", { id: "hw-verdict", text: r.message }),
-      r.matrix ? el("p", { id: "hw-fix", text: "Para corregirlo, en la terminal de la Pi:  pcpi-touch matriz " + r.matrix + "   (si ya habías aplicado una corrección antes: pcpi-touch sumar " + r.matrix + ")" }) : el("span", {}),
+      r.ok ? el("span", {}) : el("p", { id: "hw-fix", text: fixText(r) }),
       el("small", { text: "Error medio " + r.errMean + " px · máximo " + r.errMax + " px · multitáctil: hasta " + state.maxFingers + " dedo" + (state.maxFingers === 1 ? "" : "s") + " (toca con varios dedos a la vez para probarlo)." }),
       el("div", { class: "hw-row" }, [
         el("button", { type: "button", id: "hw-again", text: "Repetir" }),
