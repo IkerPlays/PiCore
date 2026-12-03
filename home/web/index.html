@@ -108,7 +108,7 @@
   #spanel.on { transform:translate(-50%,0); }
   #spanel h3 { font-size:22px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
   #spanel h3 button { width:44px; height:44px; font-size:20px; border-radius:50%; }
-  .sysrow { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .sysrow { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:8px; margin-bottom:14px; }   /* 4 o 5 tarjetas (con la entrada de 5 V de la Pi 5) caben siempre en una fila si hay sitio */
   .sysrow div { background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:10px 12px; font-size:20px; font-weight:600; }
   .sysrow small { display:block; color:var(--dim); font-size:13px; font-weight:400; }
   .hl { padding:10px 14px; margin-bottom:6px; border-radius:12px; background:var(--card2); border:1px solid var(--line); border-left:5px solid var(--ok); font-size:16px; }
