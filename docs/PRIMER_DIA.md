@@ -8,7 +8,7 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 
 - [ ] Grabar la microSD con Raspberry Pi Imager desde tu PC ([Paso 2](TUTORIAL.md#paso-2-preparar-la-microsd)): usuario, contraseña, Wi-Fi de casa y SSH activado
 - [ ] Probar la pantalla táctil y la cámara con el micro en tu portátil (si no responden ahí, no es culpa de la Pi)
-- [ ] Probar el emulador (`make emulate`) y apuntar qué te falta o qué no entiendes
+- [ ] Probar el emulador (en Windows: doble clic en `emular-windows.bat`; en Linux/Mac: `make emulate`) o la demo web, y apuntar qué te falta o qué no entiendes
 - [ ] Tener a mano: cargador oficial de la Pi 5 (27 W), cable micro-HDMI a HDMI, USB del táctil, teclado
 - [ ] Descargar este repositorio al portátil por si no hay internet en la Pi al principio
 
