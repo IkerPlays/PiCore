@@ -49,6 +49,8 @@
   main { display:flex; flex-direction:column; min-height:0; }
   textarea { flex:1; width:100%; border:0; outline:0; resize:none; padding:22px 28px; font:20px/1.55 Georgia,"Times New Roman",serif; background:var(--card); color:var(--fg); }
   footer { display:flex; gap:16px; padding:6px 16px; font-size:13px; color:var(--dim); background:var(--side); border-top:1px solid var(--line); }
+  footer #count { white-space:nowrap; } footer #keyhints { text-align:right; }
+  @media (pointer:coarse) { footer .kb { display:none; } }              /* en una pantalla tactil sin teclado, los atajos de teclado sobran */
   #status.ok { color:var(--ok); } #status.err { color:var(--bad); }
 </style>
 <link rel="stylesheet" href="/static/ui.css">
@@ -78,7 +80,7 @@
 <aside><input id="q" type="search" placeholder="Buscar en las notas…" autocomplete="off"><div id="tags"></div><div id="ncount" class="ncount" aria-live="polite"></div><div id="list"></div></aside>
 <main>
   <textarea id="text" placeholder="Escribe aquí…  (se guarda solo)" spellcheck="true" autofocus></textarea>
-  <footer><span id="status">Lista</span><span id="count"></span><span style="margin-left:auto">Ctrl+S guardar · Ctrl+N nueva · Ctrl+D duplicar · Internet se abre en una pestaña nueva</span></footer>
+  <footer><span id="status">Lista</span><span id="count"></span><span id="keyhints" style="margin-left:auto"><span class="kb">Ctrl+S guardar · Ctrl+N nueva · Ctrl+D duplicar · </span>Internet se abre en una pestaña nueva</span></footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
