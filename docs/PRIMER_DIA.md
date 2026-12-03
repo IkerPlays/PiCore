@@ -22,10 +22,10 @@ Una hoja para tenerla delante con la Pi montada. El detalle de cada paso está e
 
 | Si ves… | Haz… |
 |---|---|
-| Pantalla negra y la luz verde de la Pi parpadea | Revisa que la microSD está bien puesta y que el Imager terminó sin errores |
-| Pantalla negra y la luz roja fija, sin verde | Falta alimentación suficiente: usa el cargador oficial de 27 W |
+| No se enciende ninguna luz | No llega corriente: prueba otro cable y el cargador oficial de 27 W (USB-C) |
+| La luz roja se enciende pero la verde no parpadea nunca | La Pi tiene corriente pero no arranca desde la microSD: sácala y vuelve a ponerla, o vuelve a grabarla con el Imager ([Paso 2](TUTORIAL.md#paso-2-preparar-la-microsd)) |
 | Imagen cortada o de otro tamaño | [Paso 4](TUTORIAL.md#paso-4-primer-arranque): resolución `1024x600` |
-| La Pi arranca (luz verde que parpadea) pero la pantalla queda negra | Prueba el **otro** micro-HDMI de la Pi (el más cercano al USB-C de alimentación es HDMI0) y, si la pantalla es de 1024x600, añade ` video=HDMI-A-1:1024x600@60` al final de la línea de `/boot/firmware/cmdline.txt` (Paso 4) |
+| La luz verde parpadea (la Pi arranca) pero la pantalla queda negra | Prueba el **otro** micro-HDMI de la Pi (el más cercano al USB-C de alimentación es HDMI0) y, si la pantalla es de 1024x600, añade ` video=HDMI-A-1:1024x600@60` al final de la línea de `/boot/firmware/cmdline.txt` (Paso 4) |
 | La pantalla se apaga sola a los pocos minutos | Es el apagado de pantalla de Raspberry Pi OS, no de PiCore (el brillo y el salvapantallas los lleva PiCore). `sudo raspi-config` → *Display Options* → *Screen Blanking* → desactivar (en modo Escritorio puede interesarte dejarlo, para ahorrar batería). No lo he podido comprobar en una Pi real |
 | Todo se ve pequeño | Casa → Sistema → Preferencias → **Tamaño de la interfaz** (sube a 110–130 %); se recarga sola |
 | Se toca en un sitio y responde en otro (táctil invertido, girado o desplazado) | Pasa la prueba de Casa → icono del sol → **Probar pantalla y táctil**: te dice qué le pasa y **te da el comando** (`pcpi-touch matriz "…"`). Lo ejecutas, reinicias (`sudo reboot`) y repites la prueba (si aún no es perfecto, la nueva matriz se aplica con `pcpi-touch sumar "…"`, que la compone con la anterior). Si va peor: `pcpi-touch normal`. Ten un teclado a mano por si el táctil queda inutilizable. **Sin probar en una pantalla real**: es la matriz estándar de libinput en una regla de udev |
