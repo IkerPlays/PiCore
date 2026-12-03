@@ -6,6 +6,12 @@
 
 
 
+## `pcpi-config check`: avisa de errores en pcpi.conf
+
+- PiCore ignoraba en silencio lo que no conocía (un `idle_minutess` o un `[wether]` no daban error: no hacían nada). `pcpi-config check` compara tu `pcpi.conf` con `config/pcpi.conf.example` (también con lo comentado) y avisa de claves y secciones desconocidas con «¿Quisiste decir...?», líneas sin `=`, claves fuera de sección, repetidas y ajustes que ya no se usan (`fake_loading`, `fake_seconds`, `skip_button`, de la carga x2 que se quitó). `pcpi-doctor` lo ejecuta
+- Un test cruza todas las claves que el código lee de verdad con el ejemplo: así `check` no da por mala una clave válida. Encontró 4 que el ejemplo no mencionaba (`[weather] city`, `rain_alert`, `api_url` y `[motion] command`) y ya están (comentadas, con su explicación)
+- `install.sh` copia ahora `config/` a `/opt/pcpi/config` para poder comparar
+
 ## Pruebas independientes del espacio libre del disco
 
 - Con el disco casi lleno fallaban 5 pruebas que en realidad comprobaban las protecciones de espacio del propio producto (Musix deja 300 MB libres al importar; la descarga del intro 4 exige 200 MB de margen). Las de Musix ahora fingen un disco con sitio; las 2 de descarga en navegador se saltan con un motivo claro si hay menos de 1 GB libre (corren el servidor en otro proceso)

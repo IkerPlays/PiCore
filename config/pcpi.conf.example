@@ -15,6 +15,12 @@ password =
 # Open-Meteo (sin API key). Vacio = sin tiempo. Ejemplo: Madrid
 lat = 25
 lon = -12.234
+# Nombre de la ciudad que se enseña (lo pone la pantalla al elegir la ciudad; tambien puedes escribirlo tu).
+# city = Madrid
+# Aviso de lluvia: % de probabilidad a partir del cual avisa (10-100, por defecto 60).
+# rain_alert = 60
+# Direccion del servicio del tiempo (por defecto Open-Meteo); solo si montas uno propio.
+# api_url = https://api.open-meteo.com/v1/forecast
 
 [voice]
 # Asistente de voz local (./install.sh --voice).
@@ -139,6 +145,8 @@ sensitivity = medium
 cooldown = 30
 # Fotogramas por segundo que se analizan (1-10).
 fps = 2
+# Comando propio que emite los fotogramas (gris 64x48 por stdout) en vez del de ffmpeg; solo para camaras raras. Vacio = el de siempre.
+# command =
 
 [battery]
 # La Raspberry Pi 5 NO mide la bateria. Un indicador solo existe si tienes un UPS/HAT con bateria que aparezca en

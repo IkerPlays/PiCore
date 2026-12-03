@@ -60,6 +60,19 @@ class InformeDeDoctor(unittest.TestCase):
         env = dict(os.environ, HOME=str(t), PCPI_CONF=str(t / "pcpi.conf"), PCPI_PORT="1", PATH=str(shims) + os.pathsep + str(ROOT / "bin") + os.pathsep + os.environ["PATH"])
         return subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
 
+    def test_el_doctor_avisa_de_claves_mal_escritas_en_pcpi_conf(self):
+        t = Path(tempfile.mkdtemp())
+        conf = t / "pcpi.conf"
+        conf.write_text("[ui]\nscal = 110\n", encoding="utf-8")
+        env = dict(os.environ, HOME=str(t), PCPI_CONF=str(conf), PCPI_CONF_EXAMPLE=str(ROOT / "config" / "pcpi.conf.example"), PCPI_PORT="1",
+                   PATH=str(ROOT / "bin") + os.pathsep + os.environ["PATH"])
+        mal = subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
+        self.assertIn("pcpi.conf tiene cosas que no se entienden", mal)
+        self.assertIn("«scale»", mal)
+        conf.write_text("[ui]\nscale = 110\n", encoding="utf-8")
+        bien = subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
+        self.assertIn("pcpi.conf: sin claves desconocidas", bien)
+
     def test_el_voltaje_de_la_entrada_de_5v_se_valora(self):
         self.assertIn("entrada de 5 V: 4.97800000 V", self.doctor_con_voltaje("4.97800000"))
         self.assertIn("algo baja", self.doctor_con_voltaje("4.72000000"))

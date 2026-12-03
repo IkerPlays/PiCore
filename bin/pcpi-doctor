@@ -107,6 +107,16 @@ elif command -v timedatectl >/dev/null; then
   esac
 else ok "hora: $(date '+%d/%m/%Y %H:%M')"; fi
 
+echo "Configuracion"
+if command -v pcpi-config >/dev/null; then
+  cfgchk="$(pcpi-config check 2>&1)"; cfgrc=$?
+  if [ "$cfgrc" -eq 0 ]; then
+    ok "pcpi.conf: sin claves desconocidas"
+    printf '%s\n' "$cfgchk" | grep '^·' | sed 's/^/      /' || true
+  elif [ "$cfgrc" -eq 1 ]; then warn "pcpi.conf tiene cosas que no se entienden (se ignoran): pcpi-config check"; printf '%s\n' "$cfgchk" | sed 's/^/      /'
+  else echo "  (pcpi.conf sin revisar: $cfgchk)"; fi
+fi
+
 echo "Audio"
 if command -v pcpi-sound >/dev/null; then
   if snd="$(pcpi-sound status 2>/dev/null)"; then

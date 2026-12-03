@@ -69,6 +69,7 @@ class InstallerTest(unittest.TestCase):
         for f in ("home/server.py", "home/pcpiconf.py", "home/web/index.html", "bin/pcpi-mode", "voice/assistant.py", "stats/miniscreen.py"):
             self.assertTrue((self.r / "opt/pcpi" / f).exists(), f)
         self.assertEqual(list((self.r / "opt/pcpi").rglob("__pycache__")), [])
+        self.assertTrue((self.r / "opt/pcpi/config/pcpi.conf.example").is_file())       # pcpi-config check compara con el ejemplo instalado
         link = self.r / "usr/local/bin/pcpi-mode"
         self.assertTrue(link.is_symlink() and os.access(link, os.X_OK))
         self.assertEqual(self.read("etc/pcpi/pcpi.conf"), (ROOT / "config/pcpi.conf.example").read_text())

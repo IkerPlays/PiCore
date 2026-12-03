@@ -1235,6 +1235,7 @@ El vigilante `pcpi-session` lo detecta solo: Chromium cerrado, o abierto pero **
 pcpi-doctor                              # diagnóstico: qué va y qué no
 pcpi-setup                               # asistente: ciudad, Pi-hole, micro, mini pantalla
 pcpi-config get|set SECCION CLAVE [VALOR] # leer/cambiar un ajuste sin abrir el editor
+pcpi-config check                        # avisa de claves mal escritas u obsoletas en pcpi.conf (con «¿quisiste decir...?»)
 pcpi-mode home | iker | desktop | dev    # cambiar de modo (muestra la pantalla de Carga)
 pcpi-ask "pregunta"                      # preguntar a la IA local (si instalaste --ai)
 pcpi-sound volume 40 | mute | test       # volumen del sistema y prueba de sonido

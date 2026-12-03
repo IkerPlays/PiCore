@@ -4,6 +4,7 @@
   pcpi-config get SECCION CLAVE
   pcpi-config set SECCION CLAVE VALOR
   pcpi-config show [SECCION]      lista lo que tienes puesto (sin comentarios; las contraseñas salen como ******)
+  pcpi-config check               avisa de claves mal escritas, secciones inexistentes, ajustes que ya no se usan y lineas que no se entienden
 Ejemplo:  pcpi-config set weather lat 28.1235
 """
 import os
@@ -16,6 +17,7 @@ for cand in (HERE.parent / "home", Path("/opt/pcpi/home")):
     if (cand / "confedit.py").exists():
         sys.path.insert(0, str(cand))
         break
+import confcheck  # noqa: E402
 import confedit  # noqa: E402
 from confedit import get, section_range, set_value, split  # noqa: E402  (se reexportan: las pruebas los usan desde aqui)
 
@@ -48,7 +50,34 @@ def show(text, only=None):
     return "\n".join(out)
 
 
+def example_path():
+    for cand in (os.environ.get("PCPI_CONF_EXAMPLE"), HERE.parent / "config" / "pcpi.conf.example", "/opt/pcpi/config/pcpi.conf.example"):
+        if cand and Path(cand).exists():
+            return Path(cand)
+    return None
+
+
+def check_cmd():
+    ex = example_path()
+    if ex is None:
+        print("No encuentro config/pcpi.conf.example para comparar (vuelve a ejecutar ./install.sh).", file=sys.stderr)
+        return 2
+    try:
+        text = open(PATH, encoding="utf-8").read()
+    except FileNotFoundError:
+        print("No existe %s: ejecuta antes ./install.sh" % PATH, file=sys.stderr)
+        return 2
+    problemas = confcheck.check(text, ex.read_text(encoding="utf-8"))
+    for p in problemas:
+        print("%s línea %d: %s" % ("!" if p["level"] == "warn" else "·", p["line"], p["message"]))
+    if not problemas:
+        print("pcpi.conf está bien: no hay claves desconocidas ni lineas raras.")
+    return 1 if any(p["level"] == "warn" for p in problemas) else 0
+
+
 def main(argv):
+    if len(argv) == 2 and argv[1] == "check":
+        return check_cmd()
     if len(argv) >= 2 and argv[1] == "show" and len(argv) <= 3:
         try:
             text = open(PATH, encoding="utf-8").read()

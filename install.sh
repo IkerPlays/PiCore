@@ -56,7 +56,7 @@ sudo apt-get install -y libspa-0.2-bluetooth || echo "Aviso: sin libspa-0.2-blue
 
 step "Archivos en $PREFIX"
 sudo mkdir -p "$PREFIX"
-sudo rsync -a --delete --exclude __pycache__ "$SRC/home" "$SRC/bin" "$SRC/voice" "$SRC/stats" "$PREFIX/"
+sudo rsync -a --delete --exclude __pycache__ "$SRC/home" "$SRC/bin" "$SRC/voice" "$SRC/stats" "$SRC/config" "$PREFIX/"      # config/: pcpi-config check compara con el ejemplo
 # Tus videos/imagenes de las pantallas de Inicio y Carga: se COPIAN sin borrar lo que ya hubiera en la Pi
 # Version instalada (para la hoja Sistema): «abc1234 2026-11-07». Sin git, se queda como «desconocida».
 { git -C "$SRC" log -1 --format='%h %cs' 2>/dev/null || echo desconocida; } | sudo tee "$PREFIX/VERSION" >/dev/null
