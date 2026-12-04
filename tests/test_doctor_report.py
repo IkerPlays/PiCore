@@ -90,6 +90,20 @@ class InformeDeDoctor(unittest.TestCase):
         self.assertIn('"level": "bien"', texto)
         self.assertIn("(no existe)", texto)                          # audio.json no estaba
 
+    def test_el_doctor_enseña_la_correccion_del_tactil_si_hay_una(self):
+        t = Path(tempfile.mkdtemp())
+        devs = t / "devices"
+        devs.write_text('N: Name="ILITEK ILITEK-TP"\nB: PROP=2\n\n')
+        regla = t / "99-pcpi-touch.rules"
+        env = dict(os.environ, HOME=str(t), PCPI_CONF=str(t / "pcpi.conf"), PCPI_INPUT_DEVICES=str(devs), PCPI_UDEV_RULES=str(regla), PCPI_PORT="1",
+                   PATH=str(ROOT / "bin") + os.pathsep + os.environ["PATH"])
+        sin = subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
+        self.assertIn("pantalla tactil detectada", sin)
+        self.assertNotIn("correccion de tactil puesta", sin)
+        regla.write_text('ATTRS{name}=="ILITEK ILITEK-TP", ENV{LIBINPUT_CALIBRATION_MATRIX}="-1 0 1 0 1 0"\n')
+        con = subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
+        self.assertIn("correccion de tactil puesta: matriz -1 0 1 0 1 0", con)
+
     def test_el_doctor_comprueba_pipewire_si_hay_wpctl(self):
         t = Path(tempfile.mkdtemp())
         shims = t / "shims"

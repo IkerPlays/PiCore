@@ -185,6 +185,10 @@ for b in bloques:
 PY
 )"
   if [ -n "$touch" ]; then ok "pantalla tactil detectada: $(echo "$touch" | head -1)"
+    if command -v pcpi-touch >/dev/null; then       # ¿hay una correccion puesta con pcpi-touch?
+      corr="$(pcpi-touch estado 2>/dev/null | sed -n 's/^Correccion puesta: //p')"
+      case "$corr" in ""|ninguna) ;; *) ok "correccion de tactil puesta: $corr (para quitarla: pcpi-touch normal)";; esac
+    fi
   else warn "no detecto ninguna pantalla tactil: revisa el cable USB del tactil (otro puerto/cable) y mira 'cat /proc/bus/input/devices'"; fi
 fi
 
