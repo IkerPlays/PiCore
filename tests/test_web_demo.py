@@ -17,6 +17,16 @@ import serve_web_demo  # noqa: E402
 from test_ui_smoke import free_port, node_env  # noqa: E402
 
 
+def run_node(cmd, **kw):
+    """Ejecuta una prueba de navegador. Reintenta UNA vez, y solo si el navegador dice que la pagina se cayo («Page crashed»): en un contenedor con
+    el disco casi lleno Chromium se cae al azar. Si se cae dos veces seguidas, falla de verdad (un cuelgue real no se esconde)."""
+    for intento in (1, 2):
+        r = subprocess.run(cmd, **kw)
+        if r.returncode == 0 or intento == 2 or not re.search(r"Page crashed|Target crashed", (r.stdout or "") + (r.stderr or "")):
+            return r
+    return r
+
+
 def temp_dist(add_cleanup, name="dist"):
     """Carpeta temporal donde construir la demo (con sus videos pesa decenas de MB): se borra al acabar el test (o la clase)."""
     d = Path(tempfile.mkdtemp(prefix="pcpi-dist-"))
@@ -213,7 +223,7 @@ class BrowserTest(unittest.TestCase):
         srv = serve_web_demo.serve(out, port)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            r = subprocess.run(["node", str(ROOT / "tests" / "demo_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=170)
+            r = run_node(["node", str(ROOT / "tests" / "demo_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=170)
         finally:
             srv.shutdown()
         print(r.stdout)
@@ -229,7 +239,7 @@ class PruebaPantallaTactilTest(unittest.TestCase):
         srv = serve_web_demo.serve(out, port)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            r = subprocess.run(["node", str(ROOT / "tests" / "hw_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=120)
+            r = run_node(["node", str(ROOT / "tests" / "hw_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=120)
         finally:
             srv.shutdown()
         print(r.stdout)
@@ -245,7 +255,7 @@ class AccesibilidadTest(unittest.TestCase):
         srv = serve_web_demo.serve(out, port)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            r = subprocess.run(["node", str(ROOT / "tests" / "a11y_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=120)
+            r = run_node(["node", str(ROOT / "tests" / "a11y_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=120)
         finally:
             srv.shutdown()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -260,7 +270,7 @@ class PortadaYCarcasa(unittest.TestCase):
         srv = serve_web_demo.serve(out, port)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            r = subprocess.run(["node", str(ROOT / "tests" / "shell_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=150)
+            r = run_node(["node", str(ROOT / "tests" / "shell_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=150)
         finally:
             srv.shutdown()
         print(r.stdout)
@@ -276,7 +286,7 @@ class Desbordes(unittest.TestCase):
         srv = serve_web_demo.serve(out, port)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            r = subprocess.run(["node", str(ROOT / "tests" / "overflow_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=150)
+            r = run_node(["node", str(ROOT / "tests" / "overflow_smoke.js"), "http://127.0.0.1:%d" % port], capture_output=True, text=True, env=node_env(), timeout=150)
         finally:
             srv.shutdown()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
