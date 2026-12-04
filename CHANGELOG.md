@@ -10,6 +10,10 @@
 
 - La sección de preguntas de la página de inicio explica qué hacer si el táctil acierta en otro sitio o la pantalla se ve pequeña (prueba de pantalla, `pcpi-touch`, tamaño de la interfaz)
 
+## Versión mínima de Python
+
+- Comprobado que el código no usa sintaxis posterior a Python 3.8 y que el servidor, el emulador, la voz, `pcpi-config check` y `pcpi-touch` pasan sus pruebas con **Python 3.11** además de 3.13. La única función de 3.9 que usa es `str.removeprefix`, así que la documentación pide **Python 3.9 o más reciente**
+
 ## La prueba táctil da el consejo según el sistema
 
 - Probando en el portátil con Windows (o Mac/Android/ChromeOS), la prueba ya no manda a `pcpi-touch` sin más: dice que estás en otro sistema y que allí se corrige en su configuración (en Windows: Configuración → Sistema → Pantalla / «Calibrar la pantalla para entrada táctil», y asignar el táctil a la pantalla correcta si hay varias), y añade el comando de la Pi por si lo necesitas después. En la Pi, igual que antes. Si los toques no siguen patrón, aconseja repetir con calma. Probado con dos navegadores simulados (Windows y Linux/ARM)
