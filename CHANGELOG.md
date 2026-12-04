@@ -10,6 +10,11 @@
 
 - La sección de preguntas de la página de inicio explica qué hacer si el táctil acierta en otro sitio o la pantalla se ve pequeña (prueba de pantalla, `pcpi-touch`, tamaño de la interfaz)
 
+## Informe del doctor más completo y pruebas de navegador más robustas
+
+- `pcpi-doctor --report` incluye también los JSON que publica la sesión (`audio.json`, `audio-devices.json`, `bt.json`, `mic.json`, con las direcciones Bluetooth a medias) y `pcpi-doctor` dice si hay una **corrección de táctil** puesta con `pcpi-touch` (y cómo quitarla)
+- Las pruebas de navegador reintentan **una sola vez** si Chromium dice «Page crashed» (en un contenedor con el disco casi lleno se cae al azar solo en la suite completa); si falla dos veces seguidas, falla de verdad
+
 ## La Pi guarda el resultado de la prueba táctil
 
 - Al terminar los 5 puntos, la prueba manda el resultado a `POST /api/hwtest` (esquema cerrado: nivel de una lista, error medio y máximo, dedos, tamaño de la ventana y, si hay, la matriz validada; los números se acotan y no se guarda nada más) y la Pi lo deja en `/var/lib/pcpi/hwtest.json`. `pcpi-doctor --report` lo incluye en «ultima prueba tactil», así un informe de fallo ya trae el diagnóstico del táctil sin que tengas que contarlo
