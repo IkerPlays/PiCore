@@ -86,6 +86,18 @@ class InformeDeDoctor(unittest.TestCase):
         self.assertIn("pipewire activo", salida)
         self.assertIn("wireplumber no esta activo", salida)
 
+    def test_el_doctor_comprueba_el_servicio_bluetooth(self):
+        t = Path(tempfile.mkdtemp())
+        shims = t / "shims"
+        shims.mkdir()
+        for nombre, cuerpo in (("bluetoothctl", "exit 1"), ("systemctl", 'case "$*" in *"is-active"*bluetooth*) exit 3;; esac; exit 0')):
+            f = shims / nombre
+            f.write_text("#!/bin/sh\n" + cuerpo + "\n")
+            f.chmod(0o755)
+        env = dict(os.environ, HOME=str(t), PCPI_CONF=str(t / "pcpi.conf"), PCPI_PORT="1", PATH=str(shims) + os.pathsep + str(ROOT / "bin") + os.pathsep + os.environ["PATH"])
+        salida = subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
+        self.assertIn("el servicio bluetooth no esta activo", salida)
+
     def test_el_doctor_cuenta_avisos_y_errores_al_final(self):
         import re
         t = Path(tempfile.mkdtemp())

@@ -131,6 +131,7 @@ if command -v pcpi-sound >/dev/null; then
 fi
 echo "Bluetooth"
 if command -v bluetoothctl >/dev/null; then
+  systemctl is-active --quiet bluetooth 2>/dev/null && ok "servicio bluetooth activo" || warn "el servicio bluetooth no esta activo: sudo systemctl enable --now bluetooth"
   if bt="$(pcpi-bt status 2>/dev/null)"; then
     ok "Bluetooth: $(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); a=d.get("available"); print(("adaptador %s" % ("encendido" if d.get("powered") else "apagado")) if a else "sin adaptador")' "$bt" 2>/dev/null || echo "detectado")"
     case "$bt" in *'"powered": false'*) warn "el Bluetooth esta apagado: enciendelo en Casa > Audio y Bluetooth o con 'pcpi-bt power on'";; esac

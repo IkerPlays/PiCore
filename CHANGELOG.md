@@ -10,6 +10,10 @@
 
 - La sección de preguntas de la página de inicio explica qué hacer si el táctil acierta en otro sitio o la pantalla se ve pequeña (prueba de pantalla, `pcpi-touch`, tamaño de la interfaz)
 
+## Doctor: PipeWire, WirePlumber y el servicio bluetooth
+
+- `pcpi-doctor` comprueba que `pipewire` y `wireplumber` (sin ellos no hay sonido ni Bluetooth de audio) y el servicio `bluetooth` estén activos y dice cómo arrancarlos si no. Probado con `systemctl` simulado
+
 ## Versión mínima de Python
 
 - Comprobado que el código no usa sintaxis posterior a Python 3.8 y que el servidor, el emulador, la voz, `pcpi-config check` y `pcpi-touch` pasan sus pruebas con **Python 3.11** además de 3.13. La única función de 3.9 que usa es `str.removeprefix`, así que la documentación pide **Python 3.9 o más reciente**
