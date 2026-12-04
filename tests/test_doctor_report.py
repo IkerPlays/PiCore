@@ -43,6 +43,7 @@ class InformeDeDoctor(unittest.TestCase):
         self.assertIn("## Datos crudos de audio, Bluetooth", texto)
         self.assertIn("### wpctl status", texto)
         self.assertIn("Altavoz  [vol: 0.40]", texto)                 # lo que hace falta para arreglar el analisis de wpctl
+        self.assertIn("audio-devices.json", texto)                   # y lo que la sesion publico a partir de ello
         self.assertIn("Device AA:BB:CC:XX:XX:XX Auriculares", texto)  # direccion a medias
         self.assertNotIn("DD:EE:FF", texto)
         self.assertNotIn("44:55:66", texto)
@@ -72,6 +73,22 @@ class InformeDeDoctor(unittest.TestCase):
         conf.write_text("[ui]\nscale = 110\n", encoding="utf-8")
         bien = subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor")], capture_output=True, text=True, env=env, timeout=90).stdout
         self.assertIn("pcpi.conf: sin claves desconocidas", bien)
+
+    def test_el_informe_incluye_lo_que_publica_la_sesion_con_las_direcciones_tapadas(self):
+        t = Path(tempfile.mkdtemp())
+        run = t / "run"
+        run.mkdir()
+        (run / "bt.json").write_text('{"available": true, "devices": [{"address": "AA:BB:CC:DD:EE:FF", "name": "Casco"}]}')
+        (run / "mic.json").write_text('{"state": "done", "level": "bien"}')
+        out = t / "informe.txt"
+        env = dict(os.environ, HOME=str(t), PCPI_CONF=str(t / "pcpi.conf"), PCPI_RUN_DIR=str(run), PCPI_PORT="1", PATH=str(ROOT / "bin") + os.pathsep + os.environ["PATH"])
+        subprocess.run(["bash", str(ROOT / "bin" / "pcpi-doctor"), "--report", str(out)], capture_output=True, text=True, env=env, timeout=90)
+        texto = out.read_text(encoding="utf-8")
+        self.assertIn('"name": "Casco"', texto)
+        self.assertIn("AA:BB:CC:XX:XX:XX", texto)
+        self.assertNotIn("DD:EE:FF", texto)
+        self.assertIn('"level": "bien"', texto)
+        self.assertIn("(no existe)", texto)                          # audio.json no estaba
 
     def test_el_doctor_comprueba_pipewire_si_hay_wpctl(self):
         t = Path(tempfile.mkdtemp())
