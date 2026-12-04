@@ -118,6 +118,12 @@ if command -v pcpi-config >/dev/null; then
 fi
 
 echo "Audio"
+if command -v wpctl >/dev/null; then               # sin PipeWire/WirePlumber en marcha no hay ni sonido ni Bluetooth de audio
+  for s in pipewire wireplumber; do
+    if systemctl --user is-active --quiet "$s" 2>/dev/null; then ok "$s activo"
+    else warn "$s no esta activo: systemctl --user start $s  (y si no arranca: journalctl --user -u $s -n 30)"; fi
+  done
+fi
 if command -v pcpi-sound >/dev/null; then
   if snd="$(pcpi-sound status 2>/dev/null)"; then
     ok "salida de sonido: $(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print("volumen %d%%%s (%s)" % (d["volume"], ", silenciado" if d["muted"] else "", d["backend"]))' "$snd" 2>/dev/null || echo "detectada")"
