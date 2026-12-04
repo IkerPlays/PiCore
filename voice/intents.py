@@ -385,6 +385,13 @@ def parse(text):
             if lo is not None and hi is not None and lo < hi:
                 return Intent("random", ("numero", lo, hi))
         return Intent("random", ("numero", 1, 100))
+    if has("elige entre", "escoge entre", "decide entre"):
+        resto = re.split(r"\b(?:elige|escoge|decide)(?: entre| uno de| uno)? ", t, maxsplit=1)[-1]
+        opciones = [o.strip() for o in re.split(r"\s+o\s+|\s+y\s+|,", resto) if o.strip()]
+        if 2 <= len(opciones) <= 6:
+            return Intent("random", ("elige", opciones))
+    if has("piedra papel o tijera", "piedra papel tijera", "piedra papel o tijeras"):
+        return Intent("random", "ppt")
     if has("cara o cruz", "cara o cruces", "tira una moneda", "lanza una moneda"):
         return Intent("random", "moneda")
     if has("pospon", "posponer", "pospone", "cinco minutos mas", "5 minutos mas", "dame cinco minutos", "dame 5 minutos") and not has("temporizador de", "alarma a las"):
@@ -922,6 +929,10 @@ def say_random(kind, rnd=None):
     """Dado de 6 caras o moneda. rnd: un random.Random (para los tests)."""
     import random
     r = rnd or random
+    if isinstance(kind, tuple) and kind[0] == "elige":
+        return "Me quedo con " + r.choice(kind[1])
+    if kind == "ppt":
+        return "Yo saco " + r.choice(["piedra", "papel", "tijera"])
     if isinstance(kind, tuple):
         return "Ha salido el %d" % r.randint(kind[1], kind[2])
     if kind == "moneda":

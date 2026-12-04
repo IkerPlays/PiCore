@@ -109,6 +109,12 @@ class IntentTest(unittest.TestCase):
         self.assertEqual(i.say_days_until("navidad", _dt.date(2026, 12, 26)), "Faltan 364 días para la Navidad")
         self.assertEqual(i.say_days_until("reyes", _dt.date(2026, 12, 31)), "Faltan 6 días para los Reyes")
         self.assertEqual(P("tira un dado"), ("random", "dado"))
+        self.assertEqual(P("elige entre pizza o pasta"), ("random", ("elige", ["pizza", "pasta"])))
+        self.assertEqual(P("piedra papel o tijera"), ("random", "ppt"))
+        self.assertIsNone(P("elige entre pizza"))
+        import random as _rr
+        self.assertIn(i.say_random(("elige", ["a", "b"]), _rr.Random(3)), ("Me quedo con a", "Me quedo con b"))
+        self.assertTrue(i.say_random("ppt", _rr.Random(3)).startswith("Yo saco "))
         self.assertEqual(P("cara o cruz"), ("random", "moneda"))
         import random as _r
         vistos = {i.say_random("dado", _r.Random(n)) for n in range(60)}

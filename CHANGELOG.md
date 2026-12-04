@@ -6,6 +6,11 @@
 
 
 
+## Voz: elegir por ti y piedra, papel o tijera
+
+- «Elige entre pizza o pasta» responde con una de las opciones (de 2 a 6, separadas por «o» o «y»)
+- «Piedra, papel o tijera» saca una jugada al azar
+
 ## Web: pregunta frecuente sobre el táctil y el tamaño
 
 - La sección de preguntas de la página de inicio explica qué hacer si el táctil acierta en otro sitio o la pantalla se ve pequeña (prueba de pantalla, `pcpi-touch`, tamaño de la interfaz)
