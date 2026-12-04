@@ -24,6 +24,7 @@ if [ "${1:-}" = "--report" ]; then
       crudo bluetoothctl devices
       crudo arecord -l
       crudo pcpi-bt status
+      echo "### ultima prueba tactil (la guarda la prueba de Casa)"; cat "${PCPI_HWTEST:-/var/lib/pcpi/hwtest.json}" 2>/dev/null || echo "(ninguna todavia)"; echo
       echo "### camaras"; ls /dev/video* 2>&1 | head -10; echo
       echo "### dispositivos de entrada (nombres y tipo)"; grep -E '^(N: Name|B: PROP)' "${PCPI_INPUT_DEVICES:-/proc/bus/input/devices}" 2>/dev/null | head -40; echo
     } | sed -E 's/(([0-9A-Fa-f]{2}:){2}[0-9A-Fa-f]{2}):([0-9A-Fa-f]{2}:){2}[0-9A-Fa-f]{2}/\1:XX:XX:XX/g; s/[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+/USUARIO@EQUIPO/g'

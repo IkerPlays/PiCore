@@ -393,6 +393,45 @@ WATCHER = None
 MOTION = {"last": None, "count": 0}
 
 
+HW_LEVELS = ("bien", "desplazado", "invertido-x", "invertido-y", "girado-180", "girado-90", "escala", "irregular", "pocos")
+
+
+def hwtest_file():
+    return Path(os.environ.get("PCPI_HWTEST", "/var/lib/pcpi/hwtest.json"))
+
+
+def hwtest_save(body):
+    """Guarda el resultado de la ultima prueba tactil (lo manda la propia prueba de pantalla) para que `pcpi-doctor --report` lo incluya.
+    Esquema cerrado: nivel de una lista, numeros acotados y, si viene, una matriz de 6 numeros validada. Nada mas se guarda."""
+    import touchfix
+    def num(k, lo, hi):
+        v = body.get(k)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+            raise ValueError("valor invalido: %s" % k)
+        return max(lo, min(hi, round(float(v), 2)))
+    if body.get("level") not in HW_LEVELS:
+        raise ValueError("resultado no valido")
+    out = {"level": body["level"], "err_mean": num("err_mean", 0, 5000), "err_max": num("err_max", 0, 5000), "fingers": int(num("fingers", 0, 20)),
+           "w": int(num("w", 0, 10000)), "h": int(num("h", 0, 10000)), "at": int(time.time())}
+    m = body.get("matrix")
+    if m is not None:
+        out["matrix"] = touchfix.fmt(touchfix.valid_matrix(m))
+    f = hwtest_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out), encoding="utf-8")
+    os.replace(tmp, f)
+    return {"ok": True}
+
+
+def hwtest_load():
+    try:
+        d = json.loads(hwtest_file().read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) and d.get("level") in HW_LEVELS else None
+    except (OSError, ValueError, TypeError):
+        return None
+
+
 def motion_file():
     return Path(os.environ.get("PCPI_MOTION_STATE", "/var/lib/pcpi/motion.json"))
 
@@ -1014,7 +1053,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._host_ok():
             return self._send(403, {"error": "host no permitido"})
         paths = ("/api/mode", "/api/pihole", "/api/camera", "/api/notes", "/api/notes/delete", "/api/notes/export", "/api/bookmarks", "/api/music", "/api/dev", "/api/audio", "/api/settings", "/api/loaded",
-                 "/api/wifi/connect", "/api/wifi/forget", "/api/wifi/pihole", "/api/wifi/portal", "/api/display", "/api/motion", "/api/timers", "/api/ask", "/api/system", "/api/ui", "/api/bt")
+                 "/api/wifi/connect", "/api/wifi/forget", "/api/wifi/pihole", "/api/wifi/portal", "/api/display", "/api/motion", "/api/timers", "/api/ask", "/api/system", "/api/ui", "/api/bt", "/api/hwtest")
         if self.path not in paths or self.headers.get("X-PCPI") != "1":
             return self._send(403, {"error": "prohibido"})
         try:
@@ -1082,6 +1121,11 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     return self._send(200, audio_post(body))
                 except ValueError as e:
+                    return self._send(400, {"error": str(e)})
+            if self.path == "/api/hwtest":
+                try:
+                    return self._send(200, hwtest_save(body))
+                except (ValueError, TypeError) as e:
                     return self._send(400, {"error": str(e)})
             if self.path == "/api/bt":
                 try:

@@ -377,6 +377,7 @@
       }
       return ERR("accion invalida");
     }
+    if (p === "/api/hwtest" && method === "POST") { window.PCPI_DEMO_LAST_HWTEST = body; return J({ ok: true }); }      // en la demo no se guarda nada (en la Pi lo recoge pcpi-doctor --report)
     if (p === "/api/bt" && method === "POST") {                 // Bluetooth de mentira: sin aparatos reales, pero la interfaz se comporta igual
       const B = S.bt, d = B.devs.find(x => x.address === String(body.address || "").toUpperCase()), done = (msg, fn) => { B.busy = true; B.message = msg[0]; setTimeout(() => { fn(); B.busy = false; B.message = msg[1]; saveBt(); }, 1600); };
       if (B.busy && body.action !== "power_off") return J({ ok: true });

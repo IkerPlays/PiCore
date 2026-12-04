@@ -10,6 +10,11 @@
 
 - La sección de preguntas de la página de inicio explica qué hacer si el táctil acierta en otro sitio o la pantalla se ve pequeña (prueba de pantalla, `pcpi-touch`, tamaño de la interfaz)
 
+## La Pi guarda el resultado de la prueba táctil
+
+- Al terminar los 5 puntos, la prueba manda el resultado a `POST /api/hwtest` (esquema cerrado: nivel de una lista, error medio y máximo, dedos, tamaño de la ventana y, si hay, la matriz validada; los números se acotan y no se guarda nada más) y la Pi lo deja en `/var/lib/pcpi/hwtest.json`. `pcpi-doctor --report` lo incluye en «ultima prueba tactil», así un informe de fallo ya trae el diagnóstico del táctil sin que tengas que contarlo
+- En el simulador no se guarda nada. Probado: validación, 403 sin cabecera, archivo corrupto, informe del doctor y el envío real desde el navegador
+
 ## Doctor: PipeWire, WirePlumber y el servicio bluetooth
 
 - `pcpi-doctor` comprueba que `pipewire` y `wireplumber` (sin ellos no hay sonido ni Bluetooth de audio) y el servicio `bluetooth` estén activos y dice cómo arrancarlos si no. Probado con `systemctl` simulado

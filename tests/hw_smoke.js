@@ -49,6 +49,8 @@ const check = (nombre, ok, extra) => resultados.push({ nombre, ok: !!ok, extra: 
     return [await page.getAttribute('#hw-result', 'data-level'), await page.textContent('#hw-verdict')];
   };
   let [lvl, txt] = await recorrer((x, y) => [x + 6, y - 4]);
+  const cuerpo = await page.evaluate(() => window.PCPI_DEMO_LAST_HWTEST || null) || {};      // el simulador intercepta fetch y anota lo ultimo que le llego
+  check('al acabar, la prueba manda el resultado a la Pi (/api/hwtest)', cuerpo.level === 'bien' && cuerpo.w === 1024 && !('matrix' in cuerpo), JSON.stringify(cuerpo));
   check('tocando los puntos con 6 px de error: bien', lvl === 'bien', lvl + ' · ' + txt);
   await page.click('#hw-again');
   [lvl, txt] = await recorrer((x, y) => [1024 - x, y], false);

@@ -266,6 +266,11 @@
   function finishTouch() {
     var r = analyze(state.samples), v = root.querySelector('[data-v="touch"]');
     if (r.ok) { try { localStorage.setItem("pcpi-hw-ok", "1"); } catch (e) { /* sin almacenamiento: solo se vuelve a sugerir */ } }
+    try {                                // el resultado se guarda tambien en la Pi (lo recoge `pcpi-doctor --report`); si no hay servidor, no pasa nada
+      var datos = { level: r.level, err_mean: r.errMean, err_max: r.errMax, fingers: state.maxFingers, w: window.innerWidth, h: window.innerHeight };
+      if (r.matrix) datos.matrix = r.matrix;
+      fetch("/api/hwtest", { method: "POST", headers: { "X-PCPI": "1", "Content-Type": "application/json" }, body: JSON.stringify(datos) }).catch(function () {});
+    } catch (e) { /* nada */ }
     var card = el("div", { class: "hw-result " + (r.ok ? "ok" : "bad"), id: "hw-result", "data-level": r.level }, [
       el("p", { id: "hw-verdict", text: r.message }),
       r.ok ? el("span", {}) : el("p", { id: "hw-fix", text: fixText(r) }),
