@@ -6,6 +6,10 @@
 
 
 
+## Simulador: más órdenes de voz
+
+- El simulador web también entiende «elige entre…», «piedra, papel o tijera» y «la tabla del N»
+
 ## Voz: contadores
 
 - «Suma uno al contador de agua», «¿cuánto llevo de agua?» y «reinicia el contador de agua»; se guardan como una nota «Contador: agua»

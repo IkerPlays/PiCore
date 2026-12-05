@@ -689,6 +689,28 @@
       }
       return "Son " + (o === "mas" ? a + b : o === "menos" ? a - b : a * b);
     }
+    if (has("elige entre", "escoge entre", "decide entre")) {
+      const resto = t.split(/(?:elige|escoge|decide) entre /)[1] || "", ops = resto.split(/ o | y /).map(x => x.trim()).filter(Boolean);
+      if (ops.length >= 2 && ops.length <= 6) return "Me quedo con " + ops[Math.floor(Math.random() * ops.length)];
+    }
+    if (/piedra,? papel/.test(t)) return "Yo saco " + ["piedra", "papel", "tijera"][Math.floor(Math.random() * 3)];
+    { const m = /^(?:dime )?la tabla del (\d+)$/.exec(t); if (m && +m[1] >= 1 && +m[1] <= 12) return Array.from({ length: 10 }, (_, k) => +m[1] * (k + 1)).join(", "); }
+    if (has("pomodoro") && /^(pon|empieza|inicia|arranca|lanza|un )/.test(t)) { S.timers.push({ id: rid(8), kind: "timer", label: "concentración", due: Date.now() + 1500000 }); LS.set("timers", S.timers); return "Temporizador de 25 minutos para concentración en marcha"; }
+    if (has("descanso") && /^(pon|empieza|inicia)/.test(t) && has("temporizador", "pomodoro", "un descanso")) { S.timers.push({ id: rid(8), kind: "timer", label: "descanso", due: Date.now() + 300000 }); LS.set("timers", S.timers); return "Temporizador de 5 minutos para descanso en marcha"; }
+    { const m = /^(?:es |fue |sera )?(?:el )?(?:ano )?(\d{4}) (?:es |fue |sera )?(?:un ano )?bisiesto$|^(?:es |fue |sera )bisiesto (?:el )?(?:ano )?(\d{4})$/.exec(t.replace(/[¿?¡!.]/g, ""));
+      if (m) { const y = +(m[1] || m[2]); return "El " + y + ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? " es" : " no es") + " bisiesto"; } }
+    if (has("frase motivadora", "motivame", "animame", "dame animos")) return ["Un paso pequeño cada día también llega lejos", "Lo difícil de hoy es lo fácil de mañana", "Descansar también es avanzar", "Hazlo fácil primero y bonito después"][Math.floor(Math.random() * 4)];
+    if (has("dato curioso", "cuentame algo curioso", "dime algo curioso")) return ["Un día en Venus dura más que su año", "Los pulpos tienen tres corazones", "La miel bien guardada no caduca", "El primer correo electrónico se envió en 1971"][Math.floor(Math.random() * 4)];
+    { const m = /^(suma|anade|sumale|pon) (uno|1|un punto) (a|al) contador(?: de| del| de la| de los| de las)? ([a-z ]{2,30})$/.exec(t) || /^(cuanto|cuantos|cuantas) (llevo|llevamos|he llevado) (?:en |de |del |de la )?(?:contador )?(?:de |del )?([a-z ]{2,30})$/.exec(t) || /^(reinicia|resetea|pon a cero|borra|vacia) (?:el )?contador(?: de| del| de la| de los| de las)? ([a-z ]{2,30})$/.exec(t);
+      if (m) {
+        const nombre = m[m.length - 1].trim(), titulo = "Contador: " + nombre, all = notes(), nota = all.find(x => norm(String(x.text).split("\n")[0]) === norm(titulo));
+        let valor = nota ? (parseInt(String(nota.text).split("\n")[1], 10) || 0) : 0;
+        if (/^(cuanto|cuantos|cuantas)/.test(m[1])) return valor ? "Llevas " + valor + " en " + nombre : "Aún no llevas nada en " + nombre;
+        const reinicia = /^(reinicia|resetea|pon a cero|borra|vacia)/.test(m[1]); valor = reinicia ? 0 : valor + 1;
+        const texto = titulo + "\n" + valor + "\n";
+        if (nota) { nota.text = texto; nota.updated = Date.now() / 1000; } else all.push({ id: rid(16), text: texto, updated: Date.now() / 1000, pinned: false });
+        LS.set("notes", all); return reinicia ? "Contador de " + nombre + " a cero" : "Llevas " + valor + " en " + nombre;
+      } }
     if (has("tira un dado", "lanza un dado")) return "Ha salido el " + (1 + Math.floor(Math.random() * 6));
     if (has("numero al azar", "numero aleatorio", "numero entre")) {
       const m = /entre (\d+) y (\d+)/.exec(t); let lo = 1, hi = 100; if (m && +m[1] < +m[2]) { lo = +m[1]; hi = +m[2]; }
