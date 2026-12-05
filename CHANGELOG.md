@@ -10,6 +10,7 @@
 
 - «Pon un pomodoro» arranca un temporizador de 25 minutos llamado «concentración»; «pon un temporizador de descanso», uno de 5
 - Más frases de ánimo y datos curiosos
+- En la hoja de temporizadores, botones «Pomodoro 25 min» y «Descanso 5 min» (con nombre)
 
 ## Voz: tablas, año bisiesto, ánimos y datos curiosos
 
