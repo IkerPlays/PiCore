@@ -665,6 +665,10 @@ Cómo funciona: la palabra de activación («Hey Jarvis») sigue siendo detectad
 | «cuál es mi próximo evento» | Te dice el siguiente evento del calendario, aunque no sea hoy |
 | «cuánto falta para Navidad» · «…para Nochevieja / Reyes / Año Nuevo / el verano» | Los días que faltan para esa fecha |
 | «tira un dado» · «cara o cruz» | Un dado de 6 caras o una moneda |
+| «elige entre pizza o pasta» · «piedra, papel o tijera» | Elige una opción por ti (de 2 a 6) o saca una jugada |
+| «pon un pomodoro» · «pon un temporizador de descanso» | Temporizador de 25 o de 5 minutos con nombre |
+| «suma uno al contador de agua» · «cuánto llevo de agua» · «reinicia el contador de agua» | Contadores sencillos, guardados como nota |
+| «dime la tabla del 7» · «¿es bisiesto 2028?» · «dime un dato curioso» · «dime una frase motivadora» | Pequeños extras |
 | «cuántos anuncios has bloqueado» · «cómo va el Pi-hole» | Te dice las consultas bloqueadas y el porcentaje |
 | «qué día es mañana» | El día de la semana y la fecha de mañana |
 | «a qué wifi estoy conectado» · «tengo internet» | Te dice la red a la que estás conectada y si hay internet |
