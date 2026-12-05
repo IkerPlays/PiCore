@@ -333,9 +333,9 @@ def parse(text):
         bis = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
         return Intent("chat", "El %d %s bisiesto" % (y, "es" if bis else "no es"))
     if has("frase motivadora", "motivame", "animame", "dame animos"):
-        return Intent("chat", FRASES_ANIMO[len(t) % len(FRASES_ANIMO)])
+        return Intent("random", "frase")
     if has("dato curioso", "cuentame algo curioso", "dime algo curioso"):
-        return Intent("chat", DATOS_CURIOSOS[len(t) % len(DATOS_CURIOSOS)])
+        return Intent("random", "dato")
     m = re.match(r"^cuenta hasta (\w+)$", t)
     if m:
         n = find_number([m.group(1)])
@@ -948,6 +948,10 @@ def say_random(kind, rnd=None):
     r = rnd or random
     if isinstance(kind, tuple) and kind[0] == "elige":
         return "Me quedo con " + r.choice(kind[1])
+    if kind == "frase":
+        return r.choice(FRASES_ANIMO)
+    if kind == "dato":
+        return r.choice(DATOS_CURIOSOS)
     if kind == "ppt":
         return "Yo saco " + r.choice(["piedra", "papel", "tijera"])
     if isinstance(kind, tuple):

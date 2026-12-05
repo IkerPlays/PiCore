@@ -116,8 +116,11 @@ class IntentTest(unittest.TestCase):
         self.assertEqual(P("es bisiesto 2028"), ("chat", "El 2028 es bisiesto"))
         self.assertEqual(P("2100 es bisiesto"), ("chat", "El 2100 no es bisiesto"))
         self.assertEqual(P("es bisiesto el ano 2000"), ("chat", "El 2000 es bisiesto"))
-        self.assertEqual(P("dime un dato curioso")[0], "chat")
-        self.assertEqual(P("dame una frase motivadora")[0], "chat")
+        self.assertEqual(P("dime un dato curioso"), ("random", "dato"))
+        import random as _rr
+        self.assertIn(i.say_random("dato", _rr.Random(1)), i.DATOS_CURIOSOS)
+        self.assertGreater(len({i.say_random("frase", _rr.Random(n)) for n in range(40)}), 1)
+        self.assertEqual(P("dame una frase motivadora"), ("random", "frase"))
         self.assertIsNone(P("elige entre pizza"))
         import random as _rr
         self.assertIn(i.say_random(("elige", ["a", "b"]), _rr.Random(3)), ("Me quedo con a", "Me quedo con b"))

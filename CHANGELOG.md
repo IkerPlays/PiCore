@@ -8,7 +8,7 @@
 
 ## Voz: tablas, año bisiesto, ánimos y datos curiosos
 
-- «Dime la tabla del 7» (del 1 al 12), «¿es bisiesto 2028?», «dime una frase motivadora» y «dime un dato curioso»
+- «Dime la tabla del 7» (del 1 al 12), «¿es bisiesto 2028?», «dime una frase motivadora» y «dime un dato curioso» (la frase y el dato salen al azar)
 
 ## Voz: elegir por ti y piedra, papel o tijera
 
