@@ -203,7 +203,7 @@ class ExecuteApiIntentsTest(unittest.TestCase):
                 elif self.path == "/api/music":
                     body = json.dumps({"tracks": outer.tracks}).encode()
                 elif self.path.startswith("/api/notes/"):
-                    body = json.dumps({"id": "a", "text": "Comprar\n  leche   y pan " * 40, "updated": 1}).encode()
+                    body = json.dumps({"id": "a", "text": getattr(outer, "note_text", None) or "Comprar\n  leche   y pan " * 40, "updated": 1}).encode()
                 else:
                     body = json.dumps(outer.status).encode()
                 self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
@@ -313,6 +313,18 @@ class ExecuteApiIntentsTest(unittest.TestCase):
         self.assertEqual(self.posts[-1][1]["id"], "a")
         self.assertTrue(self.posts[-1][1]["text"].endswith("\n- pan\n"))
         self.assertIn("tus tareas", assistant.execute(self.cfg, ("list_add", ("llamar", "Tareas"))))
+
+    def test_counter_by_voice(self):
+        self.assertEqual(assistant.execute(self.cfg, ("counter", ("get", "agua"))), "Aún no llevas nada en agua")
+        self.assertEqual(assistant.execute(self.cfg, ("counter", ("add", "agua"))), "Llevas 1 en agua")
+        self.assertEqual(self.posts[-1][1], {"id": None, "text": "Contador: agua\n1\n"})
+        self.notes = [{"id": "a", "title": "Contador: agua", "updated": 1}]
+        self.note_text = "Contador: agua\n4\n"
+        self.assertEqual(assistant.execute(self.cfg, ("counter", ("add", "agua"))), "Llevas 5 en agua")
+        self.assertEqual(self.posts[-1][1], {"id": "a", "text": "Contador: agua\n5\n"})
+        self.assertEqual(assistant.execute(self.cfg, ("counter", ("get", "agua"))), "Llevas 4 en agua")
+        self.assertEqual(assistant.execute(self.cfg, ("counter", ("reset", "agua"))), "Contador de agua a cero")
+        self.assertEqual(self.posts[-1][1]["text"], "Contador: agua\n0\n")
 
     def test_read_shopping_list_by_voice(self):
         self.assertEqual(assistant.execute(self.cfg, ("list_read", "Lista de la compra")), "No tienes nada en la lista de la compra")     # sin lista

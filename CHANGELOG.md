@@ -6,6 +6,10 @@
 
 
 
+## Voz: contadores
+
+- «Suma uno al contador de agua», «¿cuánto llevo de agua?» y «reinicia el contador de agua»; se guardan como una nota «Contador: agua»
+
 ## Voz: pomodoro
 
 - «Pon un pomodoro» arranca un temporizador de 25 minutos llamado «concentración»; «pon un temporizador de descanso», uno de 5

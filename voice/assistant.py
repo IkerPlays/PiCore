@@ -178,6 +178,27 @@ def ask_ai(cfg, question):
         return "No he podido preguntarle a la IA"
 
 
+def counter(cfg, action, name):
+    """Contadores sencillos (vasos de agua, cafes...) guardados en una nota «Contador: nombre» con un numero."""
+    title = "Contador: " + name
+    try:
+        with urllib.request.urlopen(cfg["api"] + "/api/notes", timeout=5) as r:
+            notes = json.load(r)
+        found = next((x for x in notes if intents.norm(x.get("title", "")) == intents.norm(title)), None)
+        value = 0
+        if found:
+            with urllib.request.urlopen(cfg["api"] + "/api/notes/" + found["id"], timeout=5) as r:
+                lines = json.load(r)["text"].split("\n")
+            value = int(next((l.strip() for l in lines[1:] if l.strip().isdigit()), "0"))
+        if action == "get":
+            return "Llevas %d en %s" % (value, name) if value else "Aún no llevas nada en %s" % name
+        value = value + 1 if action == "add" else 0
+        api(cfg, "/api/notes", {"id": found["id"] if found else None, "text": "%s\n%d\n" % (title, value)})
+    except (urllib.error.URLError, ValueError, KeyError):
+        return "No he podido usar el contador"
+    return "Llevas %d en %s" % (value, name) if action == "add" else "Contador de %s a cero" % name
+
+
 def execute(cfg, intent):
     """Ejecuta la orden y devuelve lo que hay que decir."""
     now = datetime.datetime.now()
@@ -327,6 +348,8 @@ def execute(cfg, intent):
             except (urllib.error.URLError, ValueError, KeyError):
                 return "No he podido guardarlo en la lista"
             return "Añadido %s a %s" % (item, "la lista de la compra" if title.startswith("Lista") else "tus tareas")
+        if n == "counter":
+            return counter(cfg, *a)
         if n == "note_add":
             try:
                 api(cfg, "/api/notes", {"id": None, "text": a})

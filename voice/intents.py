@@ -285,6 +285,15 @@ def parse(text):
     m = re.match(r"^(?:por favor )?(?:anade|añade|apunta|pon|mete|agrega|agregame|anademe|añademe)\s+(.{2,80}?)\s+(?:a|en)\s+(?:la\s+)?lista(?:\s+de\s+(?:la\s+)?(compra|compras|tareas|pendientes))?$", str(text).strip(" .!?¡¿"), re.I)
     if m:
         return Intent("list_add", (m.group(1).strip(), {"tareas": "Tareas", "pendientes": "Tareas"}.get((m.group(2) or "compra").lower(), "Lista de la compra")))
+    m = re.match(r"^(?:suma|anade|añade|sumale|pon) (?:uno|1|un punto) (?:a|al) contador(?: de| del| de la| de los| de las)? ([a-z ]{2,30})$", t)
+    if m:
+        return Intent("counter", ("add", m.group(1).strip()))
+    m = re.match(r"^(?:cuanto|cuantos|cuantas) (?:llevo|llevamos|he llevado) (?:en |de |del |de la )?(?:contador )?(?:de |del )?([a-z ]{2,30})$", t)
+    if m:
+        return Intent("counter", ("get", m.group(1).strip()))
+    m = re.match(r"^(?:reinicia|resetea|pon a cero|borra|vacia) (?:el )?contador(?: de| del| de la| de los| de las)? ([a-z ]{2,30})$", t)
+    if m:
+        return Intent("counter", ("reset", m.group(1).strip()))
     m = re.match(r"^(?:por favor )?(?:toma nota|apunta|anota|apuntame|anotame|guarda una nota)(?: de| que| lo siguiente)?[ :,]+(.{2,400})$", str(text).strip(" .!?¡¿"), re.I)
     if m:
         return Intent("note_add", m.group(1).strip())
@@ -712,7 +721,7 @@ UNA_PALABRA = {
     "musica": Intent("music", "play"), "notas": Intent("chat", "Dime: toma nota, y lo que quieras apuntar"),
 }
 SEPARADORES = (" y luego ", " y despues ", " y ", " luego ", " despues ")
-SOLO_UNA = ("list_add", "note_add", "timer_set", "alarm_set", "timer_extend", "chat", "ask")
+SOLO_UNA = ("counter", "list_add", "note_add", "timer_set", "alarm_set", "timer_extend", "chat", "ask")
 
 
 def split_commands(t):
