@@ -362,6 +362,10 @@ def parse(text):
         return Intent("alarm_query", None)
     if has("despiertame", "alarma", "avisame", "recuerdame") and has("menos los", "excepto", "salvo", "menos el ") and parse_clock(words):
         return Intent("chat", "Solo sé alarmas de un día o todos los días, no con excepciones. Dime una de las dos")
+    if has("pomodoro") and has("pon", "empieza", "inicia", "arranca", "lanza", "un "):
+        return Intent("timer_set", (25 * 60, "concentración"))
+    if has("pon", "empieza", "inicia") and has("descanso") and has("temporizador", "pomodoro", "un descanso", "el descanso"):
+        return Intent("timer_set", (5 * 60, "descanso"))
     if has("avisame", "recuerdame", "avisa me", "recuerda me") and not parse_duration(words) and (clock_r := parse_clock(words)):
         t2 = re.sub(r"\bde la (?:mañana|manana|tarde|noche|madrugada)\b", "", str(text).lower().strip(" .,!?¡¿"))
         m = re.search(r"\ba las [^,]*?\b(?:que|para|de)\s+(.{2,40})$", t2)
@@ -932,8 +936,8 @@ RESPUESTAS = (
     (("eres una persona", "eres humana", "eres un robot"), "Soy un programa que corre en tu Raspberry Pi. No soy una persona, pero hago lo que puedo"),
 )
 
-FRASES_ANIMO = ["Un paso pequeño cada día también llega lejos", "Lo difícil de hoy es lo fácil de mañana", "Si se te rompe el código, lo arreglas; si no sale a la primera, lo repites", "Empieza por lo más pequeño y el resto se ordena solo", "Descansar también es avanzar"]
-DATOS_CURIOSOS = ["Un día en Venus dura más que su año", "Los pulpos tienen tres corazones", "La miel bien guardada no caduca", "La Raspberry Pi 5 cabe en la palma de la mano y supera a ordenadores de hace veinte años", "El primer ratón de ordenador era de madera"]
+FRASES_ANIMO = ["Un paso pequeño cada día también llega lejos", "Lo difícil de hoy es lo fácil de mañana", "Si se te rompe el código, lo arreglas; si no sale a la primera, lo repites", "Empieza por lo más pequeño y el resto se ordena solo", "Descansar también es avanzar", "Hoy no tiene que salir perfecto, solo tiene que salir", "Cada error te enseña algo que ningún tutorial te cuenta", "Hazlo fácil primero y bonito después", "Tu yo de dentro de un mes te lo va a agradecer"]
+DATOS_CURIOSOS = ["Un día en Venus dura más que su año", "Los pulpos tienen tres corazones", "La miel bien guardada no caduca", "La Raspberry Pi 5 cabe en la palma de la mano y supera a ordenadores de hace veinte años", "El primer ratón de ordenador era de madera", "El corazón de una ballena azul es del tamaño de un coche pequeño", "Los plátanos son ligeramente radiactivos, y es totalmente inofensivo", "El primer correo electrónico se envió en 1971", "Hay más estrellas en el universo que granos de arena en la Tierra"]
 CHISTES = ['¿Qué le dice un cero a un ocho? Bonito cinturón', '¿Por qué los pájaros vuelan hacia el sur? Porque andando tardarían mucho', '¿Qué hace una abeja en el gimnasio? Zum-ba', '¿Cómo se llama el campeón de buceo japonés? Tokofondo', '¿Qué le dice un semáforo a otro? No me mires, que me pongo rojo', '¿Qué hace un perro con un taladro? Taladrando', 'Mi ordenador no me hace caso, pero yo a él tampoco']
 
 
