@@ -6,6 +6,10 @@
 
 
 
+## Voz: tablas, año bisiesto, ánimos y datos curiosos
+
+- «Dime la tabla del 7» (del 1 al 12), «¿es bisiesto 2028?», «dime una frase motivadora» y «dime un dato curioso»
+
 ## Voz: elegir por ti y piedra, papel o tijera
 
 - «Elige entre pizza o pasta» responde con una de las opciones (de 2 a 6, separadas por «o» o «y»)

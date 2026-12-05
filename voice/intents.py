@@ -321,6 +321,21 @@ def parse(text):
     m = re.match(r"^repite (?:despues de mi|conmigo) (.{1,100})$", t)
     if m:
         return Intent("chat", m.group(1))
+    m = re.match(r"^(?:dime |recita )?la tabla del (\w+)$", t)
+    if m:
+        n = find_number([m.group(1)])
+        if n is not None and 1 <= n <= 12:
+            return Intent("chat", ", ".join(str(n * k) for k in range(1, 11)))
+        return Intent("chat", "Pídeme una tabla del uno al doce")
+    m = re.match(r"^(?:es |fue |sera )?(?:el )?(?:ano )?(\d{4}) (?:es |fue |sera )?(?:un ano )?bisiesto$|^(?:es |fue |sera )bisiesto (?:el )?(?:ano )?(\d{4})$", t)
+    if m:
+        y = int(m.group(1) or m.group(2))
+        bis = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
+        return Intent("chat", "El %d %s bisiesto" % (y, "es" if bis else "no es"))
+    if has("frase motivadora", "motivame", "animame", "dame animos"):
+        return Intent("chat", FRASES_ANIMO[len(t) % len(FRASES_ANIMO)])
+    if has("dato curioso", "cuentame algo curioso", "dime algo curioso"):
+        return Intent("chat", DATOS_CURIOSOS[len(t) % len(DATOS_CURIOSOS)])
     m = re.match(r"^cuenta hasta (\w+)$", t)
     if m:
         n = find_number([m.group(1)])
@@ -917,6 +932,8 @@ RESPUESTAS = (
     (("eres una persona", "eres humana", "eres un robot"), "Soy un programa que corre en tu Raspberry Pi. No soy una persona, pero hago lo que puedo"),
 )
 
+FRASES_ANIMO = ["Un paso pequeño cada día también llega lejos", "Lo difícil de hoy es lo fácil de mañana", "Si se te rompe el código, lo arreglas; si no sale a la primera, lo repites", "Empieza por lo más pequeño y el resto se ordena solo", "Descansar también es avanzar"]
+DATOS_CURIOSOS = ["Un día en Venus dura más que su año", "Los pulpos tienen tres corazones", "La miel bien guardada no caduca", "La Raspberry Pi 5 cabe en la palma de la mano y supera a ordenadores de hace veinte años", "El primer ratón de ordenador era de madera"]
 CHISTES = ['¿Qué le dice un cero a un ocho? Bonito cinturón', '¿Por qué los pájaros vuelan hacia el sur? Porque andando tardarían mucho', '¿Qué hace una abeja en el gimnasio? Zum-ba', '¿Cómo se llama el campeón de buceo japonés? Tokofondo', '¿Qué le dice un semáforo a otro? No me mires, que me pongo rojo', '¿Qué hace un perro con un taladro? Taladrando', 'Mi ordenador no me hace caso, pero yo a él tampoco']
 
 

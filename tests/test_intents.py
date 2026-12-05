@@ -111,6 +111,13 @@ class IntentTest(unittest.TestCase):
         self.assertEqual(P("tira un dado"), ("random", "dado"))
         self.assertEqual(P("elige entre pizza o pasta"), ("random", ("elige", ["pizza", "pasta"])))
         self.assertEqual(P("piedra papel o tijera"), ("random", "ppt"))
+        self.assertEqual(P("dime la tabla del 7"), ("chat", "7, 14, 21, 28, 35, 42, 49, 56, 63, 70"))
+        self.assertEqual(P("dime la tabla del 99")[0], "chat")
+        self.assertEqual(P("es bisiesto 2028"), ("chat", "El 2028 es bisiesto"))
+        self.assertEqual(P("2100 es bisiesto"), ("chat", "El 2100 no es bisiesto"))
+        self.assertEqual(P("es bisiesto el ano 2000"), ("chat", "El 2000 es bisiesto"))
+        self.assertEqual(P("dime un dato curioso")[0], "chat")
+        self.assertEqual(P("dame una frase motivadora")[0], "chat")
         self.assertIsNone(P("elige entre pizza"))
         import random as _rr
         self.assertIn(i.say_random(("elige", ["a", "b"]), _rr.Random(3)), ("Me quedo con a", "Me quedo con b"))
